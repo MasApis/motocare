@@ -7,7 +7,7 @@
 [![Tests](https://img.shields.io/badge/Tests-201%20Passed-brightgreen)](https://github.com)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**MotoCare** adalah aplikasi mobile Android berbasis Flutter yang dirancang khusus untuk membantu pemilik **sepeda motor matic** memantau kesehatan komponen kendaraan (oli mesin, oli gardan, V-belt), mencatat riwayat servis berkala, menjadwalkan pengingat servis otomatis, serta berkonsultasi seputar kendala motor dengan asisten cerdas berbasis AI (**MotoAI**).
+**MotoCare** adalah aplikasi Android berbasis Flutter untuk membantu pemilik **sepeda motor matic** memperkirakan jadwal penggantian komponen (oli mesin, oli gardan, V-belt), mencatat riwayat servis dan biaya perawatan, menerima pengingat servis, serta berkonsultasi seputar kendala motor dengan asisten AI (**MotoAI**).
 
 ---
 
@@ -16,33 +16,34 @@
 - 🔄 **Multi-Kendaraan & Carousel**
   - Kelola lebih dari satu motor matic dalam satu akun.
   - Tampilan *carousel* interaktif untuk berpindah kendaraan dengan cepat.
-  - Preset motor matic populer (Beat, Vario, Scoopy, NMAX, Aerox, PCX, dll) serta opsi kustom.
-  - Pengaturan interval kilometer per komponen yang dapat disesuaikan dengan buku manual motor.
+  - Pilihan merek dan model motor populer (Beat, Vario, Scoopy, NMAX, Aerox, PCX, dan lainnya) serta opsi kustom.
+  - Pengaturan jarak antar penggantian komponen yang dapat disesuaikan dengan buku manual motor.
 
-- 📊 **Visual Motor Health Card**
-  - Pemantauan real-time sisa usia pakai 3 komponen kritis: **Oli Mesin**, **Oli Gardan**, dan **V-Belt**.
-  - Indikator status visual berbasis warna dan teks:
-    - 🟢 **Aman** (> 30%)
-    - 🟡 **Peringatan** (10% – 30%)
-    - 🔴 **Batas Habis** (< 10% atau melebihi interval).
-  - Tampilan sisa kilometer dan estimasi kondisi suku cadang.
-  - Animasi halus di Beranda: kartu muncul bergantian, progress bar terisi pelan, angka odometer menghitung naik. Otomatis mati bila opsi **Hapus animasi** aktif di pengaturan aksesibilitas HP.
+- 📊 **Perkiraan Jadwal Servis Komponen**
+  - Perkiraan jadwal penggantian 3 komponen: **Oli Mesin**, **Oli Gardan**, dan **V-belt**.
+  - Indikator status berbasis warna dan teks:
+    - 🟢 **Belum perlu diganti** (> 30%)
+    - 🟡 **Mendekati jadwal** (10% – 30%)
+    - 🔴 **Segera ganti** (< 10%) atau **Lewat jadwal** (jarak penggantian terlampaui).
+  - Persentase adalah perkiraan berdasarkan jarak tempuh, bukan pemeriksaan fisik komponen.
+  - Tampilan perkiraan jarak menuju jadwal penggantian komponen.
+  - Animasi halus di Beranda: kartu muncul bergantian, bilah kemajuan terisi pelan, dan angka KM menghitung naik. Otomatis mati bila opsi **Hapus animasi** aktif di pengaturan aksesibilitas HP.
 
-- ⏱️ **Pencatatan Odometer & Rata-rata Harian**
+- ⏱️ **Pencatatan KM & Rata-rata Harian**
   - Pembaruan kilometer motor secara berkala dengan validasi angka (KM tidak boleh mundur).
-  - Perhitungan otomatis rata-rata jarak tempuh harian (km/hari) berdasarkan riwayat odometer 30 hari terakhir.
+  - Perhitungan otomatis rata-rata jarak tempuh per hari berdasarkan catatan KM 30 hari terakhir.
 
 - 🛠️ **Pencatatan Servis Multi-Item & Riwayat**
   - Catat servis dengan banyak item sekaligus dalam satu kunjungan bengkel.
-  - Mendukung aksi fleksibel: komponen **Diganti** (mereset sisa KM ke 100%) atau **Dibersihkan** (hanya dicatat tanpa reset).
-  - Tambah suku cadang tambahan (*spare part lain*, misal: kampas rem, busi, filter udara, roller CVT).
+  - Jika komponen diganti, perkiraan jarak menuju jadwal berikutnya kembali penuh; jika hanya dibersihkan, pengingat tidak berubah.
+  - Tambah suku cadang lain, misalnya kampas rem, busi, filter udara, atau roller CVT.
   - Riwayat servis lengkap dengan format tanggal Indonesia dan mata uang Rupiah (`id_ID`).
-  - Hapus catatan servis dengan fitur pemulihan status komponen otomatis (*rollback* ke servis sebelumnya atau baseline).
+  - Hapus catatan servis untuk menghitung ulang perkiraan dari servis sebelumnya atau angka KM saat motor pertama kali didaftarkan.
 
 - 📶 **Tetap Bisa Dipakai Tanpa Internet**
-  - Dashboard, riwayat, dan odometer tetap terbuka tanpa sinyal.
+  - Beranda, riwayat, dan catatan KM tetap terbuka tanpa sinyal.
   - Menyimpan servis atau KM saat offline tetap berhasil, lalu dikirim otomatis saat internet kembali.
-  - Catatan yang belum terkirim ditandai **Menunggu dikirim**.
+  - Catatan yang belum terkirim ditandai **Tersimpan di HP; akan dikirim saat internet tersedia**.
   - Batasnya: login pertama dan Chat AI tetap butuh internet.
 
 - 🔔 **Smart Push Notification (Lokal)**
@@ -52,7 +53,7 @@
 
 - 🤖 **MotoAI (Mekanik Virtual Motor Matic)**
   - Konsultasi gejala atau keluhan motor langsung ke asisten AI interaktif.
-  - Dilengkapi konteks spesifik motor yang sedang aktif (tipe motor, km saat ini, status oli dan CVT).
+  - Dilengkapi konteks motor yang sedang aktif (nama motor, angka KM, dan perkiraan jadwal penggantian komponen).
   - Rekomendasi ramah dengan *disclaimer* keselamatan berkendara.
   - Berjalan cepat dan hemat kuota menggunakan LLM API (Groq Cloud).
 
@@ -132,7 +133,7 @@ Rilis siap pakai tersedia di halaman **Releases** repositori ini.
 
 ### Mengaktifkan Chat AI (sekali saja, gratis)
 
-APK publik **tidak berisi kunci API apa pun**. Chat AI memakai kunci Groq milik Anda sendiri, supaya kuota gratis Anda yang terpakai dan pembuat aplikasi tidak menanggung biaya siapa pun.
+APK publik **tidak berisi kunci API apa pun**. Kode akses AI memakai akun Groq Anda; setiap penggunaan mengurangi batas gratis akun tersebut. Simpan kode ini dan jangan bagikan. Petunjuk membuat dan memasukkannya tersedia di layar Chat AI.
 
 1. Buka [console.groq.com/keys](https://console.groq.com/keys) di browser, masuk dengan akun Google. Gratis, tanpa kartu kredit.
 2. Tekan **Create API Key**, beri nama bebas, lalu **salin** kuncinya (hanya ditampilkan sekali).
@@ -140,7 +141,7 @@ APK publik **tidak berisi kunci API apa pun**. Chat AI memakai kunci Groq milik 
 
 Kunci disimpan terenkripsi di HP Anda (Android Keystore) dan hanya dikirim ke Groq saat chat dipakai. Tidak pernah dikirim ke pembuat aplikasi. Tombol **Hapus kunci** ada di dialog yang sama.
 
-Tanpa kunci, semua fitur lain tetap berjalan normal: dashboard, odometer, catatan servis, notifikasi, dan laporan PDF.
+Tanpa kode akses, fitur lain tetap berjalan normal: beranda, pencatatan KM, catatan servis, notifikasi, dan laporan PDF.
 
 ---
 
@@ -236,7 +237,7 @@ flutter run --dart-define-from-file=dart_defines.json
 
 > **Untuk build yang dibagikan ke orang lain, jangan sertakan flag ini.** Kunci dari `--dart-define` **ditempel ke dalam APK saat build**, jadi siapa pun yang memegang APK bisa mengambilnya. Build publik dibuat tanpa kunci; pengguna mengisi kuncinya sendiri di layar Chat AI.
 >
-> Tanpa kunci, seluruh fitur pemantauan motor, servis, odometer, notifikasi, dan PDF tetap berfungsi normal. Hanya fitur chatbot yang menampilkan panduan konfigurasi.
+> Tanpa kode akses, seluruh fitur pemantauan motor, servis, pencatatan KM, notifikasi, dan PDF tetap berfungsi normal. Hanya fitur chatbot yang menampilkan panduan konfigurasi.
 
 Saat pertama kali dijalankan, **dashboard kemungkinan masih kosong**. Itu wajar — lanjut ke langkah 7.
 
@@ -351,19 +352,19 @@ Ikhtisar singkat: satu fitur per PR, `flutter analyze` harus bersih, `flutter te
 1. **Pendaftaran / Masuk:**
    - Buka aplikasi dan daftarkan akun baru menggunakan email dan password.
 2. **Tambah Motor Pertama:**
-   - Masukkan nama panggilan motor (contoh: *Vario Hitam*), pilih merek dan model matic, nomor plat (opsional), serta kilometer odometer saat ini.
+   - Masukkan nama panggilan motor (contoh: *Vario Hitam*), pilih merek dan model motor, nomor plat (opsional), serta angka KM saat ini di speedometer.
 3. **Pantau Kesehatan Komponen:**
-   - Di halaman utama (*Dashboard*), perhatikan persentase kartu oli mesin, oli gardan, dan V-belt.
+   - Di halaman utama, lihat perkiraan jarak menuju jadwal ganti oli mesin, oli gardan, dan V-belt.
    - Ketuk kartu mana saja untuk langsung mencatat penggantian komponen tersebut.
-4. **Perbarui Kilometer (Odometer):**
-   - Tekan tombol **Update KM** di kartu motor untuk mencatat angka kilometer terkini setelah bepergian.
+4. **Perbarui KM motor:**
+   - Tekan tombol **Perbarui KM** di kartu motor untuk mencatat angka kilometer terkini setelah bepergian.
 5. **Catat Servis Bengkel:**
    - Buka tab **Catat**.
-   - Masukkan tanggal, bengkel, pilih komponen yang diganti atau dibersihkan, serta tambahkan part lain jika ada (misal: kampas rem). Simpan untuk memperbarui status kesehatan motor secara otomatis.
+   - Masukkan tanggal dan bengkel, pilih komponen yang diganti atau dibersihkan, serta tambahkan suku cadang lain jika ada (misalnya: kampas rem). Simpan untuk memperbarui perkiraan jadwal servis.
 6. **Konsultasi dengan MotoAI:**
-   - Buka tab **Chat AI** untuk menanyakan indikasi kerusakan, bunyi asing di bagian CVT, atau rekomendasi perawatan motor matic Anda.
+   - Buka tab **Chat AI** untuk menanyakan indikasi kerusakan, bunyi asing pada CVT (transmisi otomatis), atau rekomendasi perawatan motor matic Anda.
 7. **Unduh Laporan Biaya Servis:**
-   - Buka tab **Buku Servis**, pilih bulan yang diinginkan, dan tekan tombol unduh laporan PDF untuk melihat rincian serta mencetak bukti servis.
+   - Buka tab **Laporan**, pilih bulan yang diinginkan, lalu pilih **Unduh laporan servis (PDF)** untuk melihat rincian atau mencetak bukti servis.
 
 ---
 

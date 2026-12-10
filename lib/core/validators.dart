@@ -17,7 +17,7 @@ String? validateEmail(String? value) {
   // Simple regex: local@domain with at least one dot after @.
   final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+$');
   if (!emailRegex.hasMatch(value.trim())) {
-    return 'Format email tidak valid';
+    return 'Periksa penulisan email, misalnya nama@email.com.';
   }
 
   return null;
@@ -76,11 +76,11 @@ String? validateOdometerInput(String? value, int currentKm) {
   }
 
   if (parsed < 0) {
-    return 'Kilometer tidak boleh bernilai negatif';
+    return 'Angka KM tidak boleh kurang dari 0.';
   }
 
   if (parsed < currentKm) {
-    return 'KM baru tidak boleh lebih kecil dari KM terakhir ($currentKm KM)';
+    return 'Angka KM baru tidak boleh lebih kecil dari catatan terakhir ($currentKm KM).';
   }
 
   return null;

@@ -6,34 +6,34 @@ import '../shared/theme/app_colors.dart';
 /// sesuai dengan docs/SPEC.md bagian 2.1.
 abstract final class ComponentHealthThresholds {
   /// Ambang batas zona aman.
-  /// Persentase sisa > 30% berstatus Aman (Hijau).
+  /// Persentase sisa > 30% berstatus Belum perlu diganti (Hijau).
   static const double safeThresholdPercent = 30.0;
 
   /// Ambang batas zona peringatan.
-  /// Persentase sisa 10% sampai 30% berstatus Peringatan (Kuning).
+  /// Persentase sisa 10% sampai 30% berstatus Mendekati jadwal (Kuning).
   static const double warningThresholdPercent = 10.0;
 }
 
 /// Status kesehatan komponen motor
 enum ComponentStatus {
-  /// > 30%: Hijau (Aman)
+  /// > 30%: Hijau (Belum perlu diganti)
   safe,
 
-  /// 10% sampai 30%: Kuning (Peringatan)
+  /// 10% sampai 30%: Kuning (Mendekati jadwal)
   warning,
 
-  /// < 10%: Merah (Batas habis)
+  /// < 10%: Merah (Segera ganti)
   critical;
 
   /// Teks label status ramah pengguna dalam bahasa Indonesia
   String get label {
     switch (this) {
       case ComponentStatus.safe:
-        return 'Aman';
+        return 'Belum perlu diganti';
       case ComponentStatus.warning:
-        return 'Peringatan';
+        return 'Mendekati jadwal';
       case ComponentStatus.critical:
-        return 'Batas habis';
+        return 'Segera ganti';
     }
   }
 
@@ -97,11 +97,14 @@ class ComponentHealth {
   /// Persentase pemakaian komponen yang telah terpakai (0.0 sampai 100.0).
   final double usedPercentage;
 
-  /// Status semantik kondisi komponen (Aman, Peringatan, atau Batas habis).
+  /// Status semantik kondisi komponen berdasarkan jarak menuju jadwal servis.
   final ComponentStatus status;
 
-  /// Teks status ramah pengguna
-  String get statusLabel => status.label;
+  /// Teks status perkiraan jadwal penggantian, bukan kondisi fisik komponen.
+  String get statusLabel {
+    if (remainingKm < 0) return 'Lewat jadwal';
+    return status.label;
+  }
 
   /// Warna indikator komponen
   Color get color => status.color;
@@ -159,9 +162,9 @@ double calculateRemainingPercentage({
 }
 
 /// Menentukan status kesehatan berdasarkan persentase sisa:
-/// - > 30% : Aman (Hijau)
-/// - 10% sampai 30% : Peringatan (Kuning)
-/// - < 10% : Batas habis (Merah)
+/// - > 30% : Belum perlu diganti (Hijau)
+/// - 10% sampai 30% : Mendekati jadwal (Kuning)
+/// - < 10% : Segera ganti (Merah)
 ComponentStatus determineComponentStatus(double remainingPercentage) {
   if (remainingPercentage > ComponentHealthThresholds.safeThresholdPercent) {
     return ComponentStatus.safe;

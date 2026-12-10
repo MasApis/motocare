@@ -77,10 +77,15 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
         );
       }
     } catch (e) {
+      debugPrint('Gagal membuat atau membagikan laporan servis: $e');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Gagal membuat laporan PDF: $e'),
+          content: Text(
+            isShareOnly
+                ? 'Laporan servis belum berhasil dibagikan. Periksa koneksi internet, lalu coba lagi.'
+                : 'Laporan servis belum berhasil dibuat. Periksa koneksi internet, lalu coba lagi.',
+          ),
           backgroundColor: AppColors.error,
         ),
       );
@@ -298,7 +303,7 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'PENGELUARAN BULAN INI',
+                      'TOTAL PENGELUARAN ${ReportCalculator.formatMonthYear(targetMonth).toUpperCase()}',
                       style: AppTypography.labelCaps(color: AppColors.onSurfaceVariant),
                     ),
                     const SizedBox(height: 4),
@@ -336,8 +341,8 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
           const SizedBox(height: AppSpacing.sm),
           Text(
             hasData
-                ? '${records.length} catatan servis pada bulan ini'
-                : 'Belum ada transaksi servis tercatat',
+                ? '${records.length} catatan servis pada ${ReportCalculator.formatMonthYear(targetMonth)}'
+                : 'Belum ada transaksi servis pada ${ReportCalculator.formatMonthYear(targetMonth)}',
             style: AppTypography.bodySm(color: AppColors.onSurfaceVariant),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -350,7 +355,7 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
               Expanded(
                 flex: 3,
                 child: AppButton(
-                  text: 'Unduh Laporan PDF',
+                  text: 'Unduh laporan servis (PDF)',
                   icon: const Icon(Symbols.picture_as_pdf, size: 20, color: AppColors.onPrimary),
                   isLoading: _isGeneratingPdf,
                   onPressed: hasData
@@ -365,7 +370,7 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
               ),
               const SizedBox(width: AppSpacing.sm),
               IconButton.filledTonal(
-                tooltip: 'Bagikan PDF',
+                tooltip: 'Bagikan laporan',
                 icon: const Icon(Symbols.share, color: AppColors.primary),
                 onPressed: hasData && !_isGeneratingPdf
                     ? () => _handleDownloadPdf(
@@ -395,17 +400,20 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
           child: CircularProgressIndicator(),
         ),
       ),
-      error: (err, _) => Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: AppColors.errorContainer.withValues(alpha: 0.3),
-          borderRadius: AppShapes.roundedDefault,
-        ),
-        child: Text(
-          'Gagal memuat catatan: $err',
-          style: AppTypography.bodySm(color: AppColors.error),
-        ),
-      ),
+      error: (err, _) {
+        debugPrint('Gagal memuat catatan servis untuk laporan: $err');
+        return Container(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            color: AppColors.errorContainer.withValues(alpha: 0.3),
+            borderRadius: AppShapes.roundedDefault,
+          ),
+          child: Text(
+            'Catatan servis belum berhasil dimuat. Periksa koneksi internet, lalu coba lagi.',
+            style: AppTypography.bodySm(color: AppColors.error),
+          ),
+        );
+      },
       data: (records) {
         if (records.isEmpty) {
           final monthYearStr = ReportCalculator.formatMonthYear(selectedMonth);
@@ -458,7 +466,7 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
                   style: AppTypography.headlineSm(),
                 ),
                 Text(
-                  '${records.length} Log',
+                  '${records.length} catatan',
                   style: AppTypography.labelCaps(color: AppColors.onSurfaceVariant),
                 ),
               ],

@@ -7,7 +7,10 @@ import '../theme/app_typography.dart';
 
 /// Penanda bahwa data sudah tersimpan di HP tetapi belum terkirim ke server.
 class PendingSyncBadge extends StatelessWidget {
-  const PendingSyncBadge({super.key, this.label = 'Menunggu dikirim'});
+  const PendingSyncBadge({
+    super.key,
+    this.label = 'Tersimpan di HP; akan dikirim saat internet tersedia.',
+  });
 
   final String label;
 

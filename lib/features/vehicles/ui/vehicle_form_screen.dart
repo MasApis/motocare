@@ -176,26 +176,26 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
       } else {
         final kmVal = int.tryParse(kmText);
         if (kmVal == null || kmVal < 0) {
-          _kmError = 'Masukkan angka kilometer yang valid (≥ 0).';
+          _kmError = 'Masukkan angka KM yang valid. Angka tidak boleh kurang dari 0.';
           isValid = false;
         }
       }
 
       final eOil = int.tryParse(_engineOilIntervalController.text.trim());
       if (eOil == null || eOil <= 0) {
-        _engineOilError = 'Interval oli mesin harus > 0 km.';
+        _engineOilError = 'Jarak penggantian oli mesin harus lebih dari 0 km.';
         isValid = false;
       }
 
       final gOil = int.tryParse(_gearOilIntervalController.text.trim());
       if (gOil == null || gOil <= 0) {
-        _gearOilError = 'Interval oli gardan harus > 0 km.';
+        _gearOilError = 'Jarak penggantian oli gardan harus lebih dari 0 km.';
         isValid = false;
       }
 
       final vBelt = int.tryParse(_vBeltIntervalController.text.trim());
       if (vBelt == null || vBelt <= 0) {
-        _vBeltError = 'Interval V-belt harus > 0 km.';
+        _vBeltError = 'Jarak penggantian V-belt harus lebih dari 0 km.';
         isValid = false;
       }
     });
@@ -289,9 +289,14 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
         );
       }
     } catch (e) {
+      debugPrint('Gagal menyimpan data motor: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Terjadi kesalahan: $e')),
+          const SnackBar(
+            content: Text(
+              'Data motor belum berhasil disimpan. Periksa koneksi internet, lalu coba lagi.',
+            ),
+          ),
         );
       }
     } finally {
@@ -314,7 +319,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
         elevation: 0,
         scrolledUnderElevation: 1,
         title: Text(
-          isEditMode ? 'Ubah Data Motor' : 'Daftarkan Motor',
+          isEditMode ? 'Ubah Data Motor' : 'Tambah Motor',
           style: AppTypography.headlineSm(),
         ),
         leading: IconButton(
@@ -336,7 +341,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
                   Text(
                     isEditMode
                         ? 'Perbarui Spesifikasi Motor'
-                        : 'Setup Motor Matik Kamu',
+                        : 'Siapkan data motor Anda',
                     style: AppTypography.headlineLg(),
                   ),
                   const SizedBox(height: AppSpacing.xs),
@@ -363,7 +368,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
                             ),
                             const SizedBox(width: AppSpacing.xs),
                             Text(
-                              'SPESIFIKASI PABRIKAN',
+                              'MEREK & MODEL MOTOR',
                               style: AppTypography.labelCaps(
                                 color: AppColors.onSurfaceVariant,
                               ),
@@ -395,7 +400,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
 
                         // Pilihan Merek
                         Text(
-                          'Merk Pabrikan',
+                          'Merek motor',
                           style: AppTypography.labelMd(),
                         ),
                         const SizedBox(height: AppSpacing.xs),
@@ -463,7 +468,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'Model Motor Matik',
+                              'Model motor',
                               style: AppTypography.labelMd(),
                             ),
                             TextButton(
@@ -477,7 +482,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
                               },
                               child: Text(
                                 _isManualModel
-                                    ? 'Pilih dari Preset'
+                                    ? 'Pilih dari daftar'
                                     : 'Ketik Manual',
                                 style: AppTypography.labelCaps(
                                   color: AppColors.primary,
@@ -658,7 +663,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
                             ),
                             const SizedBox(width: AppSpacing.xs),
                             Text(
-                              'ODOMETER SAAT INI',
+                              'KM MOTOR SAAT INI',
                               style: AppTypography.labelCaps(
                                 color: AppColors.onSurfaceVariant,
                               ),
@@ -688,7 +693,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
                           color: AppColors.surfaceContainer,
                         ),
                         Text(
-                          'Kilometer Speedometer Saat Ini',
+                          'Angka KM di speedometer',
                           style: AppTypography.labelMd(),
                         ),
                         const SizedBox(height: AppSpacing.xs),
@@ -739,7 +744,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
                             ),
                             const SizedBox(width: AppSpacing.xs),
                             Text(
-                              'INTERVAL SERVIS KOMPONEN',
+                              'JARAK ANTAR PENGGANTIAN',
                               style: AppTypography.labelCaps(
                                 color: AppColors.onSurfaceVariant,
                               ),
@@ -748,7 +753,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
-                          'Interval default disesuaikan dengan rekomendasi matik. Anda dapat mengubahnya sesuai buku manual motor.',
+                          'Nilai awal berupa perkiraan. Periksa buku manual motor Anda. CVT adalah transmisi otomatis; V-belt adalah sabuk penggeraknya.',
                           style: AppTypography.bodySm(
                             color: AppColors.onSurfaceVariant,
                           ),
@@ -760,7 +765,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
 
                         // Interval Oli Mesin
                         Text(
-                          'Interval Oli Mesin (KM)',
+                          'Oli mesin (KM)',
                           style: AppTypography.labelMd(),
                         ),
                         const SizedBox(height: AppSpacing.xs),
@@ -785,7 +790,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
 
                         // Interval Oli Gardan
                         Text(
-                          'Interval Oli Gardan / Transmisi (KM)',
+                          'Oli gardan (oli transmisi belakang) (KM)',
                           style: AppTypography.labelMd(),
                         ),
                         const SizedBox(height: AppSpacing.xs),
@@ -810,7 +815,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
 
                         // Interval V-Belt
                         Text(
-                          'Interval V-Belt (KM)',
+                          'V-belt (sabuk penggerak) (KM)',
                           style: AppTypography.labelMd(),
                         ),
                         const SizedBox(height: AppSpacing.xs),

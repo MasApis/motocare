@@ -145,7 +145,7 @@ class ChatBubble extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Header Analisa MotoAI
+                  // Header Analisis MotoAI
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -158,7 +158,7 @@ class ChatBubble extends StatelessWidget {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            'Analisa MotoAI',
+                            'Analisis MotoAI',
                             style: AppTypography.labelMd(
                               color: AppColors.primary,
                             ).copyWith(fontWeight: FontWeight.bold),
@@ -273,7 +273,7 @@ class ChatBubble extends StatelessWidget {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            'Gagal Memproses',
+                            'MotoAI belum bisa membalas',
                             style: AppTypography.labelMd(
                               color: AppColors.error,
                             ).copyWith(fontWeight: FontWeight.bold),

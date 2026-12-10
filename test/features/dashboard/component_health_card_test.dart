@@ -16,7 +16,7 @@ void main() {
   }
 
   group('ComponentHealthCard Widget Tests', () {
-    testWidgets('menampilkan komponen Oli Mesin berstatus Aman (> 30%) dengan benar', (tester) async {
+    testWidgets('menampilkan perkiraan jadwal ganti Oli Mesin (> 30%) dengan benar', (tester) async {
       // Oli mesin: interval 2000, lastServiceKm 10000, currentKm 10500 (terpakai 500 km = 25%, sisa 1500 km = 75%)
       await tester.pumpWidget(
         buildTestableWidget(
@@ -31,20 +31,24 @@ void main() {
 
       // Verifikasi judul dan interval
       expect(find.text('Oli Mesin'), findsOneWidget);
-      expect(find.text('Interval tiap 2.000 km'), findsOneWidget);
+      expect(find.text('Jarak antar penggantian: 2.000 km'), findsOneWidget);
 
       // Verifikasi status badge teks (bukan hanya warna)
-      expect(find.text('Aman'), findsOneWidget);
+      expect(find.text('Belum perlu diganti'), findsOneWidget);
 
       // Verifikasi persen terpakai dan sisa KM
-      expect(find.text('25% terpakai'), findsOneWidget);
+      expect(find.text('25% jarak menuju jadwal ganti sudah terpakai.'), findsOneWidget);
+      expect(
+        find.text('Perkiraan berdasarkan jarak tempuh, bukan pemeriksaan fisik komponen.'),
+        findsOneWidget,
+      );
       expect(find.text('Sisa 1.500 km'), findsOneWidget);
 
       // Verifikasi ada progress bar
       expect(find.byType(AppProgressBar), findsOneWidget);
     });
 
-    testWidgets('menampilkan Oli Gardan berstatus Peringatan (10% - 30%) dengan benar', (tester) async {
+    testWidgets('menampilkan Oli Gardan yang mendekati jadwal (10% - 30%) dengan benar', (tester) async {
       // Oli gardan: interval 8000, lastServiceKm 10000, currentKm 16400 (terpakai 6400 km = 80%, sisa 1600 km = 20%)
       await tester.pumpWidget(
         buildTestableWidget(
@@ -58,15 +62,15 @@ void main() {
       );
 
       expect(find.text('Oli Gardan'), findsOneWidget);
-      expect(find.text('Interval tiap 8.000 km'), findsOneWidget);
+      expect(find.text('Jarak antar penggantian: 8.000 km'), findsOneWidget);
 
-      // Teks status Peringatan
-      expect(find.text('Peringatan'), findsOneWidget);
-      expect(find.text('80% terpakai'), findsOneWidget);
+      // Teks status mendekati jadwal
+      expect(find.text('Mendekati jadwal'), findsOneWidget);
+      expect(find.text('80% jarak menuju jadwal ganti sudah terpakai.'), findsOneWidget);
       expect(find.text('Sisa 1.600 km'), findsOneWidget);
     });
 
-    testWidgets('menampilkan V-Belt berstatus Batas habis (< 10%) dengan benar', (tester) async {
+    testWidgets('menampilkan V-belt yang perlu segera diganti (< 10%) dengan benar', (tester) async {
       // V-belt: interval 20000, lastServiceKm 10000, currentKm 29000 (terpakai 19000 km = 95%, sisa 1000 km = 5%)
       await tester.pumpWidget(
         buildTestableWidget(
@@ -80,11 +84,11 @@ void main() {
       );
 
       expect(find.text('V-Belt'), findsOneWidget);
-      expect(find.text('Interval tiap 20.000 km'), findsOneWidget);
+      expect(find.text('Jarak antar penggantian: 20.000 km'), findsOneWidget);
 
-      // Teks status Batas habis
-      expect(find.text('Batas habis'), findsOneWidget);
-      expect(find.text('95% terpakai'), findsOneWidget);
+      // Teks status segera ganti
+      expect(find.text('Segera ganti'), findsOneWidget);
+      expect(find.text('95% jarak menuju jadwal ganti sudah terpakai.'), findsOneWidget);
       expect(find.text('Sisa 1.000 km'), findsOneWidget);
     });
 
@@ -101,8 +105,8 @@ void main() {
         ),
       );
 
-      expect(find.text('Batas habis'), findsOneWidget);
-      expect(find.text('100% terpakai'), findsOneWidget);
+      expect(find.text('Lewat jadwal'), findsOneWidget);
+      expect(find.text('100% jarak menuju jadwal ganti sudah terpakai.'), findsOneWidget);
       expect(find.text('Lewat 500 km'), findsOneWidget);
     });
 

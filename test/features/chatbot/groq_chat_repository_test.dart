@@ -20,7 +20,7 @@ void main() {
           isA<ChatException>().having(
             (e) => e.userFriendlyMessage,
             'userFriendlyMessage',
-            contains('Kunci API Groq belum diatur'),
+            contains('Kode akses AI Groq belum diatur'),
           ),
         ),
       );
@@ -39,7 +39,7 @@ void main() {
           isA<ChatException>().having(
             (e) => e.userFriendlyMessage,
             'userFriendlyMessage',
-            contains('Kunci API Groq belum diatur'),
+            contains('Kode akses AI Groq belum diatur'),
           ),
         ),
       );

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/save_status.dart';
 import '../../../../core/service_calculator.dart';
@@ -165,10 +166,18 @@ class ServiceController extends Notifier<ServiceControllerState> {
         successMessage: 'Catatan servis berhasil disimpan.',
       );
       return true;
-    } catch (e) {
+    } on ServiceException catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: e.toString().replaceAll('Exception: ', ''),
+        errorMessage: e.message,
+      );
+      return false;
+    } catch (e) {
+      debugPrint('Gagal menyimpan catatan servis: $e');
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage:
+            'Catatan servis belum berhasil disimpan. Periksa koneksi internet, lalu coba lagi.',
       );
       return false;
     }
@@ -199,10 +208,18 @@ class ServiceController extends Notifier<ServiceControllerState> {
         successMessage: 'Catatan servis berhasil dihapus.',
       );
       return true;
-    } catch (e) {
+    } on ServiceException catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: e.toString().replaceAll('Exception: ', ''),
+        errorMessage: e.message,
+      );
+      return false;
+    } catch (e) {
+      debugPrint('Gagal menghapus catatan servis: $e');
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage:
+            'Catatan servis belum berhasil dihapus. Periksa koneksi internet, lalu coba lagi.',
       );
       return false;
     }

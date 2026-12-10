@@ -34,7 +34,9 @@ class ServiceItem {
     if (kind == ServiceItemKind.component) {
       return ComponentType.getLabel(componentType ?? '');
     }
-    return name?.trim().isNotEmpty == true ? name!.trim() : 'Part Lain';
+    return name?.trim().isNotEmpty == true
+        ? name!.trim()
+        : 'Suku Cadang Lain';
   }
 
   /// Label aksi dalam bahasa Indonesia ("diganti" / "dibersihkan")

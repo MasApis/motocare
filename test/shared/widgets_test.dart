@@ -73,7 +73,7 @@ void main() {
   });
 
   group('AppStatusBadge Widget Tests', () {
-    testWidgets('AppStatusBadge menampilkan label Aman, Peringatan, dan Batas Habis',
+    testWidgets('AppStatusBadge menampilkan label perkiraan jadwal penggantian',
         (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -90,9 +90,9 @@ void main() {
         ),
       );
 
-      expect(find.text('Aman'), findsOneWidget);
-      expect(find.text('Peringatan'), findsOneWidget);
-      expect(find.text('Batas habis'), findsOneWidget);
+      expect(find.text('Belum perlu diganti'), findsOneWidget);
+      expect(find.text('Mendekati jadwal'), findsOneWidget);
+      expect(find.text('Segera ganti'), findsOneWidget);
     });
 
     testWidgets('AppStatusBadge mendukung label kustom', (tester) async {
@@ -225,7 +225,7 @@ void main() {
 
       expect(find.text('Beranda'), findsOneWidget);
       expect(find.text('Catat'), findsOneWidget);
-      expect(find.text('Buku Servis'), findsOneWidget);
+      expect(find.text('Laporan'), findsOneWidget);
       expect(find.text('Chat AI'), findsOneWidget);
       expect(find.text('Riwayat'), findsOneWidget);
 

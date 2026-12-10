@@ -69,11 +69,13 @@ Semua aturan ini ditulis sebagai **fungsi murni di `lib/core/`** dengan unit tes
 
 | Persen | Warna |
 |--------|-------|
-| > 30% | Hijau (Aman) |
-| 10% sampai 30% | Kuning (Peringatan) |
-| < 10% | Merah (Batas habis) |
+| > 30% | Hijau (Belum perlu diganti) |
+| 10% sampai 30% | Kuning (Mendekati jadwal) |
+| < 10% | Merah (Segera ganti); jika jarak penggantian terlampaui, tampilkan "Lewat jadwal" |
 
-**Rata-rata KM harian:** dari catatan odometer 30 hari terakhir: `(km terbaru - km tertua) / selisih hari`. Dibutuhkan minimal dua catatan dengan selisih ≥ 3 hari; jika tidak, pakai nilai awal **20 km/hari** (asumsi).
+Label tersebut menjelaskan perkiraan jadwal penggantian berdasarkan jarak tempuh, bukan kondisi fisik atau jaminan keamanan motor.
+
+**Rata-rata KM per hari:** dari catatan 30 hari terakhir: `(km terbaru - km tertua) / selisih hari`. Dibutuhkan minimal dua catatan dengan selisih ≥ 3 hari; jika tidak, gunakan nilai awal **20 km per hari** (perkiraan).
 
 **Tanggal masuk zona merah:** `hari ini + ((sisa_km - 10% × interval) / rata2_harian)` hari. Jika sudah merah, dianggap hari ini.
 

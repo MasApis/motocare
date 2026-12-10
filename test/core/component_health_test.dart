@@ -106,44 +106,44 @@ void main() {
   });
 
   group('determineComponentStatus', () {
-    test('status Aman (> 30%)', () {
+    test('status belum perlu diganti (> 30%)', () {
       expect(determineComponentStatus(100.0), ComponentStatus.safe);
       expect(determineComponentStatus(50.0), ComponentStatus.safe);
       expect(determineComponentStatus(30.01), ComponentStatus.safe);
     });
 
-    test('kasus batas 30%: tepat 30.0% masuk zona Peringatan', () {
-      // 10% sampai 30% adalah Peringatan
+    test('kasus batas 30%: tepat 30.0% masuk zona mendekati jadwal', () {
+      // 10% sampai 30% berarti mendekati jadwal
       expect(determineComponentStatus(30.0), ComponentStatus.warning);
     });
 
-    test('status Peringatan (10% sampai 30%)', () {
+    test('status mendekati jadwal (10% sampai 30%)', () {
       expect(determineComponentStatus(29.9), ComponentStatus.warning);
       expect(determineComponentStatus(20.0), ComponentStatus.warning);
       expect(determineComponentStatus(10.01), ComponentStatus.warning);
     });
 
-    test('kasus batas 10%: tepat 10.0% masuk zona Peringatan', () {
-      // 10% sampai 30% adalah Peringatan
+    test('kasus batas 10%: tepat 10.0% masuk zona mendekati jadwal', () {
+      // 10% sampai 30% berarti mendekati jadwal
       expect(determineComponentStatus(10.0), ComponentStatus.warning);
     });
 
-    test('status Batas habis (< 10%)', () {
+    test('status segera ganti (< 10%)', () {
       expect(determineComponentStatus(9.99), ComponentStatus.critical);
       expect(determineComponentStatus(5.0), ComponentStatus.critical);
       expect(determineComponentStatus(0.01), ComponentStatus.critical);
     });
 
-    test('kasus batas 0%: tepat 0.0% masuk status Batas habis', () {
+    test('kasus batas 0%: tepat 0.0% masuk status segera ganti', () {
       expect(determineComponentStatus(0.0), ComponentStatus.critical);
     });
   });
 
   group('ComponentStatus label dan warna', () {
-    test('memiliki teks status bahasa Indonesia yang ramah (penanda bukan hanya warna)', () {
-      expect(ComponentStatus.safe.label, 'Aman');
-      expect(ComponentStatus.warning.label, 'Peringatan');
-      expect(ComponentStatus.critical.label, 'Batas habis');
+    test('memiliki teks perkiraan jadwal penggantian yang jelas', () {
+      expect(ComponentStatus.safe.label, 'Belum perlu diganti');
+      expect(ComponentStatus.warning.label, 'Mendekati jadwal');
+      expect(ComponentStatus.critical.label, 'Segera ganti');
     });
 
     test('memiliki warna indikator sesuai panduan SPEC & DESIGN.md', () {
@@ -178,7 +178,7 @@ void main() {
       expect(health.remainingPercentage, 40.0);
       expect(health.usedPercentage, 60.0);
       expect(health.status, ComponentStatus.safe);
-      expect(health.statusLabel, 'Aman');
+      expect(health.statusLabel, 'Belum perlu diganti');
       expect(health.color, AppColors.statusSafeIndicator);
     });
 
@@ -194,11 +194,11 @@ void main() {
       expect(health.remainingPercentage, 25.0);
       expect(health.usedPercentage, 75.0);
       expect(health.status, ComponentStatus.warning);
-      expect(health.statusLabel, 'Peringatan');
+      expect(health.statusLabel, 'Mendekati jadwal');
       expect(health.color, AppColors.statusWarningIndicator);
     });
 
-    test('mengevaluasi V-belt pada zona batas habis (< 10% = sisa 1.000 km dari 20.000 km = 5%)', () {
+    test('mengevaluasi V-belt yang perlu segera diganti (< 10%)', () {
       final health = calculateComponentHealth(
         intervalKm: DefaultIntervals.vBelt, // 20.000 km
         currentKm: 29000,
@@ -210,11 +210,11 @@ void main() {
       expect(health.remainingPercentage, 5.0);
       expect(health.usedPercentage, 95.0);
       expect(health.status, ComponentStatus.critical);
-      expect(health.statusLabel, 'Batas habis');
+      expect(health.statusLabel, 'Segera ganti');
       expect(health.color, AppColors.statusCriticalIndicator);
     });
 
-    test('mengevaluasi saat KM melebihi interval: sisa km negatif, persen sisa 0%, status Batas habis', () {
+    test('mengevaluasi saat KM melebihi jarak penggantian dan menampilkan lewat jadwal', () {
       final health = calculateComponentHealth(
         intervalKm: 2000,
         currentKm: 13000,
@@ -226,10 +226,10 @@ void main() {
       expect(health.remainingPercentage, 0.0);
       expect(health.usedPercentage, 100.0);
       expect(health.status, ComponentStatus.critical);
-      expect(health.statusLabel, 'Batas habis');
+      expect(health.statusLabel, 'Lewat jadwal');
     });
 
-    test('mengevaluasi saat interval nol: tidak crash, persen sisa 0%, status Batas habis', () {
+    test('mengevaluasi saat jarak penggantian nol: tidak crash dan menampilkan lewat jadwal', () {
       final health = calculateComponentHealth(
         intervalKm: 0,
         currentKm: 10500,
@@ -240,7 +240,7 @@ void main() {
       expect(health.remainingPercentage, 0.0);
       expect(health.usedPercentage, 100.0);
       expect(health.status, ComponentStatus.critical);
-      expect(health.statusLabel, 'Batas habis');
+      expect(health.statusLabel, 'Lewat jadwal');
     });
   });
 }

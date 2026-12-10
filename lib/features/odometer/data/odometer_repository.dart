@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import '../../../core/save_status.dart';
 import '../../../core/validators.dart';
 import 'models/odometer_log_model.dart';
@@ -74,10 +75,16 @@ class OdometerRepository {
           .map((doc) => OdometerLog.fromFirestore(doc))
           .toList();
     } on FirebaseException catch (e) {
-      throw OdometerException(e.message ?? 'Gagal memuat catatan odometer.');
+      debugPrint('Gagal memuat catatan KM motor: $e');
+      throw const OdometerException(
+        'Catatan KM motor belum berhasil dimuat. Periksa koneksi internet, lalu coba lagi.',
+      );
     } catch (e) {
       if (e is OdometerException) rethrow;
-      throw OdometerException('Terjadi kesalahan: $e');
+      debugPrint('Gagal memuat catatan KM motor: $e');
+      throw const OdometerException(
+        'Catatan KM motor belum berhasil dimuat. Periksa koneksi internet, lalu coba lagi.',
+      );
     }
   }
 
@@ -122,10 +129,16 @@ class OdometerRepository {
       final status = await awaitServerAck(batch.commit());
       return (value: newLogDoc.id, status: status);
     } on FirebaseException catch (e) {
-      throw OdometerException(e.message ?? 'Gagal menyimpan angka odometer.');
+      debugPrint('Gagal menyimpan angka KM motor: $e');
+      throw const OdometerException(
+        'Angka KM belum berhasil disimpan. Periksa koneksi internet, lalu coba lagi.',
+      );
     } catch (e) {
       if (e is OdometerException) rethrow;
-      throw OdometerException('Terjadi kesalahan: $e');
+      debugPrint('Gagal menyimpan angka KM motor: $e');
+      throw const OdometerException(
+        'Angka KM belum berhasil disimpan. Periksa koneksi internet, lalu coba lagi.',
+      );
     }
   }
 }

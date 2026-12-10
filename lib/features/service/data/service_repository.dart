@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import '../../../../core/save_status.dart';
 import '../../../../core/service_calculator.dart';
 import '../../../../core/vehicle_components.dart';
@@ -79,10 +80,16 @@ class ServiceRepository {
           .map((doc) => ServiceRecord.fromFirestore(doc, fallbackVehicleId: vehicleId))
           .toList();
     } on FirebaseException catch (e) {
-      throw ServiceException(e.message ?? 'Gagal memuat riwayat servis.');
+      debugPrint('Gagal memuat riwayat servis: $e');
+      throw const ServiceException(
+        'Riwayat servis belum berhasil dimuat. Periksa koneksi internet, lalu coba lagi.',
+      );
     } catch (e) {
       if (e is ServiceException) rethrow;
-      throw ServiceException('Terjadi kesalahan: $e');
+      debugPrint('Gagal memuat riwayat servis: $e');
+      throw const ServiceException(
+        'Riwayat servis belum berhasil dimuat. Periksa koneksi internet, lalu coba lagi.',
+      );
     }
   }
 
@@ -105,12 +112,14 @@ class ServiceRepository {
         throw const ServiceException('Kilometer servis tidak boleh negatif.');
       }
       if (items.isEmpty) {
-        throw const ServiceException('Minimal satu pekerjaan atau item servis harus dipilih / diisi.');
+        throw const ServiceException(
+          'Pilih minimal satu komponen yang diservis atau tambahkan suku cadang.',
+        );
       }
       for (final item in items) {
         if (item.kind == ServiceItemKind.part &&
             (item.name == null || item.name!.trim().isEmpty)) {
-          throw const ServiceException('Nama suku cadang pada part lain wajib diisi.');
+          throw const ServiceException('Nama suku cadang wajib diisi.');
         }
       }
       if (location.trim().isEmpty) {
@@ -171,10 +180,16 @@ class ServiceRepository {
       final status = await awaitServerAck(batch.commit());
       return (value: newRecordDoc.id, status: status);
     } on FirebaseException catch (e) {
-      throw ServiceException(e.message ?? 'Gagal menyimpan catatan servis.');
+      debugPrint('Gagal menyimpan catatan servis: $e');
+      throw const ServiceException(
+        'Catatan servis belum berhasil disimpan. Periksa koneksi internet, lalu coba lagi.',
+      );
     } catch (e) {
       if (e is ServiceException) rethrow;
-      throw ServiceException('Terjadi kesalahan: $e');
+      debugPrint('Gagal menyimpan catatan servis: $e');
+      throw const ServiceException(
+        'Catatan servis belum berhasil disimpan. Periksa koneksi internet, lalu coba lagi.',
+      );
     }
   }
 
@@ -247,10 +262,16 @@ class ServiceRepository {
       final status = await awaitServerAck(batch.commit());
       return status;
     } on FirebaseException catch (e) {
-      throw ServiceException(e.message ?? 'Gagal menghapus catatan servis.');
+      debugPrint('Gagal menghapus catatan servis: $e');
+      throw const ServiceException(
+        'Catatan servis belum berhasil dihapus. Periksa koneksi internet, lalu coba lagi.',
+      );
     } catch (e) {
       if (e is ServiceException) rethrow;
-      throw ServiceException('Terjadi kesalahan: $e');
+      debugPrint('Gagal menghapus catatan servis: $e');
+      throw const ServiceException(
+        'Catatan servis belum berhasil dihapus. Periksa koneksi internet, lalu coba lagi.',
+      );
     }
   }
 }

@@ -59,7 +59,7 @@ class GroqChatRepository implements ChatRepository {
     final cleanKey = apiKey.trim();
     if (cleanKey.isEmpty) {
       throw const ChatException(
-        'Kunci API Groq belum diatur. Tekan "Atur kunci" lalu tempel kunci dari console.groq.com/keys.',
+        'Kode akses AI Groq belum diatur. Pilih "Atur Kunci API", lalu masukkan kode dari console.groq.com/keys.',
       );
     }
 
@@ -147,18 +147,18 @@ class GroqChatRepository implements ChatRepository {
           );
         }
         throw ChatException(
-          'Model ($effectiveModel) tidak dapat diakses saat ini. Silakan periksa koneksi dan coba beberapa saat lagi.',
+          'MotoAI belum bisa menggunakan layanan AI saat ini. Periksa koneksi atau coba lagi nanti.',
         );
       }
 
       if (response.statusCode == 401) {
         throw const ChatException(
-          'Kunci API Groq tidak valid. Periksa kembali nilai GROQ_API_KEY yang dimasukkan.',
+          'Kode akses AI Groq tidak valid. Periksa kembali kode yang Anda masukkan.',
         );
       }
       if (response.statusCode == 429) {
         throw const ChatException(
-          'Batas kuota pertanyaan AI tercapai sementara. Mohon tunggu beberapa saat sebelum bertanya lagi.',
+          'Batas penggunaan gratis akun Groq tercapai. Coba lagi nanti atau periksa akun Groq Anda.',
         );
       }
       if (response.statusCode >= 500) {
@@ -168,7 +168,7 @@ class GroqChatRepository implements ChatRepository {
       }
 
       throw ChatException(
-        'Terjadi kendala pada layanan AI (${response.statusCode}). Silakan coba sesaat lagi.',
+        'MotoAI belum bisa membalas. Coba lagi nanti.',
       );
     } on SocketException catch (e) {
       debugPrint('Groq SocketException: $e');
@@ -194,7 +194,7 @@ class GroqChatRepository implements ChatRepository {
       }
 
       throw ChatException(
-        'Terjadi kendala saat menghubungi asisten MotoAI ($e).',
+        'MotoAI belum bisa membalas. Periksa koneksi internet, lalu coba lagi.',
       );
     } finally {
       if (httpClient == null) {

@@ -16,15 +16,15 @@ void main() {
     });
 
     test('mengembalikan error jika tidak ada @', () {
-      expect(validateEmail('namaemail.com'), 'Format email tidak valid');
+      expect(validateEmail('namaemail.com'), 'Periksa penulisan email, misalnya nama@email.com.');
     });
 
     test('mengembalikan error jika tidak ada titik setelah @', () {
-      expect(validateEmail('nama@emailcom'), 'Format email tidak valid');
+      expect(validateEmail('nama@emailcom'), 'Periksa penulisan email, misalnya nama@email.com.');
     });
 
     test('mengembalikan error jika tidak ada domain setelah @', () {
-      expect(validateEmail('nama@'), 'Format email tidak valid');
+      expect(validateEmail('nama@'), 'Periksa penulisan email, misalnya nama@email.com.');
     });
 
     test('mengembalikan null (valid) untuk email normal', () {
@@ -120,17 +120,17 @@ void main() {
     });
 
     test('mengembalikan error jika negatif', () {
-      expect(validateOdometerInput('-500', 0), 'Kilometer tidak boleh bernilai negatif');
+      expect(validateOdometerInput('-500', 0), 'Angka KM tidak boleh kurang dari 0.');
     });
 
     test('mengembalikan error jika KM baru lebih kecil dari KM saat ini (KM tidak boleh turun)', () {
       expect(
         validateOdometerInput('9999', 10000),
-        'KM baru tidak boleh lebih kecil dari KM terakhir (10000 KM)',
+        'Angka KM baru tidak boleh lebih kecil dari catatan terakhir (10000 KM).',
       );
       expect(
         validateOdometerInput('5000', 14280),
-        'KM baru tidak boleh lebih kecil dari KM terakhir (14280 KM)',
+        'Angka KM baru tidak boleh lebih kecil dari catatan terakhir (14280 KM).',
       );
     });
 

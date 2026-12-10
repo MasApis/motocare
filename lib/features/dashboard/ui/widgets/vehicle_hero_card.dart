@@ -167,7 +167,7 @@ class VehicleHeroCard extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'ODOMETER TERCATAT',
+                      'KM MOTOR TERCATAT',
                       style: AppTypography.labelCaps(
                         color: AppColors.onSurfaceVariant,
                       ),
@@ -242,12 +242,6 @@ class VehicleHeroCard extends ConsumerWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      'Rata-rata ',
-                      style: AppTypography.bodySm(
-                        color: AppColors.onSurfaceVariant,
-                      ),
-                    ),
-                    Text(
                       formatDailyAverageKm(dailyAvg),
                       style: AppTypography.bodySm(color: AppColors.onSurface)
                           .copyWith(fontWeight: FontWeight.w700),
@@ -275,8 +269,8 @@ class VehicleHeroCard extends ConsumerWidget {
                       SnackBar(
                         content: Text(
                           status == SaveStatus.queued
-                              ? 'Odometer "${vehicle.displayName}" tersimpan di HP. Akan dikirim otomatis saat internet tersedia.'
-                              : 'Angka odometer "${vehicle.displayName}" berhasil diperbarui.',
+                              ? 'Angka KM motor "${vehicle.displayName}" tersimpan di HP dan akan dikirim saat internet tersedia.'
+                              : 'Angka KM motor "${vehicle.displayName}" berhasil diperbarui.',
                         ),
                       ),
                     );
@@ -284,7 +278,7 @@ class VehicleHeroCard extends ConsumerWidget {
                 },
                 icon: const Icon(Symbols.add_circle, size: 20),
                 label: const Text(
-                  'Update KM Hari Ini',
+                  'Perbarui KM',
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 style: ElevatedButton.styleFrom(

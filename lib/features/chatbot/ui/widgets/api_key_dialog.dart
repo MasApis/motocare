@@ -98,7 +98,7 @@ class _ApiKeyDialogState extends ConsumerState<ApiKeyDialog> {
         children: [
           const Icon(Symbols.key, size: 20, color: AppColors.primary),
           const SizedBox(width: AppSpacing.xs),
-          Text('Kunci API Groq', style: AppTypography.headlineSm()),
+          Text('Kode akses AI Groq', style: AppTypography.headlineSm()),
         ],
       ),
       content: SingleChildScrollView(
@@ -107,19 +107,18 @@ class _ApiKeyDialogState extends ConsumerState<ApiKeyDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Chat AI memakai kunci Groq milik Anda sendiri, jadi kuota '
-              'gratis Anda yang terpakai. Kunci disimpan hanya di HP ini.',
+              'Kode akses ini dipakai untuk layanan AI. Pemakaian mengurangi batas gratis akun Groq Anda. Simpan kode ini dan jangan bagikan; kode hanya disimpan di perangkat ini.',
               style: AppTypography.bodySm(color: AppColors.onSurfaceVariant),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Buat kunci gratis di console.groq.com/keys, lalu tempel di bawah.',
+              'Buka console.groq.com/keys, pilih "Create API Key", salin kodenya, lalu tempel di bawah.',
               style: AppTypography.bodySm(color: AppColors.onSurfaceVariant),
             ),
             const SizedBox(height: AppSpacing.md),
             AppTextField(
               controller: _controller,
-              label: 'Kunci API',
+              label: 'Kode akses AI (API)',
               hintText: 'gsk_...',
               obscureText: _obscure,
               errorText: _error,

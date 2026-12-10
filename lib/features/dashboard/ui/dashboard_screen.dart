@@ -87,7 +87,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ],
         ),
         content: Text(
-          'Apakah kamu yakin ingin menghapus motor "${vehicle.displayName}"? Seluruh data catatan servis dan odometer terkait akan dihapus secara permanen.',
+          'Apakah Anda yakin ingin menghapus motor "${vehicle.displayName}"? Semua catatan servis dan angka KM motor ini akan dihapus permanen.',
           style: AppTypography.bodyMd(),
         ),
         actions: [
@@ -127,9 +127,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
         );
       } catch (e) {
+        debugPrint('Gagal menghapus motor: $e');
         if (!mounted) return;
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Gagal menghapus motor: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Motor belum berhasil dihapus. Periksa koneksi internet, lalu coba lagi.',
+            ),
+          ),
+        );
       }
     }
   }
@@ -189,7 +195,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   color: AppColors.primary,
                 ),
                 title: Text(
-                  'Tambah Motor Lain',
+                  'Tambah Motor',
                   style: AppTypography.bodyMd(color: AppColors.onSurface),
                 ),
                 onTap: () {
@@ -213,9 +219,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   try {
                     await ref.read(authRepositoryProvider).signOut();
                   } catch (e) {
+                    debugPrint('Gagal keluar dari akun: $e');
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Gagal keluar: $e')),
+                        const SnackBar(
+                          content: Text(
+                            'Belum berhasil keluar dari akun. Periksa koneksi internet, lalu coba lagi.',
+                          ),
+                        ),
                       );
                     }
                   }
@@ -321,16 +332,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           return _buildDashboardContent(context, vehicles, activeVehicle);
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Text(
-              'Gagal memuat data kendaraan: $err',
-              style: AppTypography.bodyMd(color: AppColors.error),
-              textAlign: TextAlign.center,
+        error: (err, _) {
+          debugPrint('Gagal memuat data kendaraan: $err');
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Text(
+                'Data motor belum berhasil dimuat. Periksa koneksi internet, lalu coba lagi.',
+                style: AppTypography.bodyMd(color: AppColors.error),
+                textAlign: TextAlign.center,
+              ),
             ),
-          ),
-        ),
+          );
+        },
       );
     }
 
@@ -388,13 +402,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Daftarkan motor matik pertamamu untuk mulai memantau sisa usia oli mesin, oli gardan, dan V-belt dengan mudah.',
+                'Tambahkan motor pertama Anda untuk mencatat servis dan melihat perkiraan jadwal ganti oli serta V-belt.',
                 style: AppTypography.bodyMd(color: AppColors.onSurfaceVariant),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.xl),
               AppButton(
-                text: 'Daftarkan Motor Pertama',
+                text: 'Tambah Motor',
                 icon: const Icon(
                   Symbols.add,
                   color: AppColors.onPrimary,
@@ -428,7 +442,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Kendaraan Kamu (${vehicles.length})',
+                'Kendaraan Anda (${vehicles.length})',
                 style: AppTypography.headlineSm(),
               ),
               TextButton.icon(
@@ -494,7 +508,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
         const SizedBox(height: AppSpacing.lg),
 
-        // Seksi Status Masa Pakai Komponen (docs/SPEC.md F3)
+        // Perkiraan jadwal servis komponen (docs/SPEC.md F3)
         if (activeVehicle != null) ...[
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -585,7 +599,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Status Masa Pakai Komponen',
+              'Perkiraan jadwal servis komponen',
               style: AppTypography.headlineSm(),
             ),
           ],

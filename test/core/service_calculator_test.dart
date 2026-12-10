@@ -372,12 +372,12 @@ void main() {
       expect(revived2.action, item2.action);
     });
 
-    test('displayName mengembalikan "Part Lain" jika nama part kosong', () {
+    test('displayName mengembalikan "Suku Cadang Lain" jika nama kosong', () {
       const emptyPart = ServiceItem(
         kind: ServiceItemKind.part,
         action: ServiceItemAction.replaced,
       );
-      expect(emptyPart.displayName, 'Part Lain');
+      expect(emptyPart.displayName, 'Suku Cadang Lain');
     });
 
     test('copyWith memperbarui properti yang ditentukan', () {

@@ -78,8 +78,8 @@ double calculateDailyAverageKm(
   return kmDiff / daysDiff;
 }
 
-/// Format tampilan string rata-rata harian sesuai SPEC (misal "± 25 km/hari")
+/// Format rata-rata harian untuk pengguna (misal "Sekitar 25 km per hari").
 String formatDailyAverageKm(double avgKm) {
   final rounded = avgKm.round();
-  return '± $rounded km/hari';
+  return 'Sekitar $rounded km per hari';
 }

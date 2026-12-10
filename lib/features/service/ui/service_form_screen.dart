@@ -206,14 +206,14 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
     final hasParts = _partEntries.isNotEmpty;
 
     if (!hasComponent && !hasParts) {
-      itemsErr = 'Pilih minimal satu komponen atau tambahkan part lain';
+      itemsErr = 'Pilih komponen yang diservis atau tambahkan suku cadang.';
     }
 
     // Validasi tiap baris part lain
     bool partValid = true;
     for (final entry in _partEntries) {
       if (entry.nameController.text.trim().isEmpty) {
-        entry.errorText = 'Nama part wajib diisi';
+        entry.errorText = 'Nama suku cadang wajib diisi.';
         partValid = false;
       } else {
         entry.errorText = null;
@@ -319,8 +319,8 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
         SnackBar(
           content: Text(
             queued
-                ? 'Tersimpan di HP. Akan dikirim otomatis saat internet tersedia.'
-                : 'Catatan servis tersimpan! Perhitungan status motor telah diperbarui.',
+                ? 'Catatan servis tersimpan di HP; akan dikirim saat internet tersedia.'
+                : 'Catatan servis tersimpan. Perkiraan jadwal servis telah diperbarui.',
           ),
           backgroundColor: AppColors.tertiary,
         ),
@@ -472,7 +472,7 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
                         borderRadius: AppShapes.roundedFull,
                       ),
                       child: Text(
-                        'Odo: ${ServiceCalculator.formatKm(activeVehicle.currentKm)} KM',
+                        'KM motor saat ini: ${ServiceCalculator.formatKm(activeVehicle.currentKm)} km',
                         style: AppTypography.labelCaps(
                           color: AppColors.primary,
                         ).copyWith(fontWeight: FontWeight.w700),
@@ -528,7 +528,7 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
 
                   // Card 2: Oli Gardan
                   _buildComponentCard(
-                    title: 'Oli Gardan',
+                    title: 'Oli Gardan (oli transmisi belakang)',
                     icon: Symbols.water_drop,
                     isSelected: _isGearOilSelected,
                     onToggle: (val) {
@@ -550,7 +550,7 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
 
               const SizedBox(height: AppSpacing.lg),
 
-              // Bagian 2: Part Lain yang Diganti (SPEC F5)
+              // Bagian 2: suku cadang lain yang diganti (SPEC F5)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -559,7 +559,7 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          'PART LAIN YANG DIGANTI',
+                          'SUKU CADANG LAIN YANG DIGANTI',
                           style: AppTypography.labelCaps(
                             color: AppColors.onSurfaceVariant,
                           ),
@@ -568,14 +568,14 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
                         ),
                       ),
                       Text(
-                        '${_partEntries.length} part',
+                        '${_partEntries.length} suku cadang',
                         style: AppTypography.bodySm(color: AppColors.onSurfaceVariant),
                       ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Suku cadang lain (mis. roller, kampas ganda, busi, filter udara, kampas rem). Part lain tercatat di riwayat tanpa mengubah kartu kesehatan.',
+                    'Tambahkan suku cadang lain, misalnya roller, kampas ganda, busi, filter udara, atau kampas rem. Catatan ini tidak mengubah perkiraan jadwal servis komponen utama.',
                     style: AppTypography.bodySm(color: AppColors.onSurfaceVariant),
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -593,7 +593,7 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
                       ),
                       child: Center(
                         child: Text(
-                          'Belum ada part lain yang ditambahkan.',
+                          'Belum ada suku cadang lain yang ditambahkan.',
                           style: AppTypography.bodySm(color: AppColors.onSurfaceVariant),
                         ),
                       ),
@@ -616,7 +616,7 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
                       onPressed: _addPartRow,
                       icon: const Icon(Symbols.add_circle, size: 20),
                       label: const Text(
-                        'Tambah Part Lain',
+                        'Tambah suku cadang',
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -649,7 +649,7 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
 
               const SizedBox(height: AppSpacing.lg),
 
-              // Input: Odometer Saat Servis (KM) + Tombol "Gunakan KM Terkini"
+              // Input: angka KM saat servis + tombol "Gunakan KM saat ini"
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -658,7 +658,7 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          'ODOMETER SAAT SERVIS (KM)',
+                          'ANGKA KM SAAT SERVIS',
                           style: AppTypography.labelCaps(
                             color: AppColors.onSurfaceVariant,
                           ),
@@ -684,7 +684,7 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              'Gunakan KM Terkini',
+                              'Gunakan KM saat ini',
                               style: AppTypography.labelCaps(
                                 color: AppColors.primary,
                               ).copyWith(
@@ -786,7 +786,7 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
                   const SizedBox(height: 6),
                   AppTextField(
                     controller: _locationController,
-                    hintText: 'Contoh: AHASS Mitra Jaya / Servis Mandiri',
+                    hintText: 'Contoh: AHASS Mitra Jaya / Dikerjakan sendiri',
                     prefixIcon: const Icon(Symbols.store, size: 20),
                     errorText: _locationError,
                     onChanged: (_) {
@@ -798,13 +798,20 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
 
               const SizedBox(height: AppSpacing.md),
 
-              // Input: Total Biaya Servis (1 kunjungan)
+              // Input: Total biaya kunjungan
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'TOTAL BIAYA SERVIS & SUKU CADANG (SATU KUNJUNGAN)',
+                    'TOTAL BIAYA KUNJUNGAN',
                     style: AppTypography.labelCaps(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Termasuk biaya servis dan suku cadang.',
+                    style: AppTypography.bodySm(
                       color: AppColors.onSurfaceVariant,
                     ),
                   ),
@@ -839,7 +846,7 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'CATATAN MEKANIK / KELUHAN (OPSIONAL)',
+                    'CATATAN SERVIS (OPSIONAL)',
                     style: AppTypography.labelCaps(
                       color: AppColors.onSurfaceVariant,
                     ),
@@ -847,7 +854,7 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
                   const SizedBox(height: 6),
                   AppTextField(
                     controller: _noteController,
-                    hintText: 'Tuliskan saran mekanik atau indikasi bagian yang perlu dicek...',
+                    hintText: 'Tuliskan keluhan sebelum servis atau saran dari mekanik.',
                     maxLines: 3,
                   ),
                 ],
@@ -983,7 +990,7 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
-                  'V-Belt (CVT)',
+                  'V-belt (sabuk penggerak)',
                   style: AppTypography.bodyMd().copyWith(
                     fontWeight: FontWeight.w600,
                     color: isSelected ? AppColors.onSurface : AppColors.onSurfaceVariant,
@@ -1034,9 +1041,7 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    isReplaced
-                        ? 'Kartu V-Belt akan di-reset (100% aman).'
-                        : 'Hanya tercatat di riwayat, kartu V-Belt tidak di-reset.',
+                    'Jika V-belt diganti, pengingat penggantian kembali penuh. Jika hanya dibersihkan, pengingat tidak berubah.',
                     style: AppTypography.bodySm(
                       color: isReplaced ? AppColors.primary : AppColors.onSurfaceVariant,
                     ),
@@ -1082,7 +1087,7 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
                   decoration: InputDecoration(
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    hintText: 'Nama part (mis. Roller, Busi)',
+                    hintText: 'Nama suku cadang (mis. Roller, Busi)',
                     hintStyle: AppTypography.bodySm(color: AppColors.outline),
                     border: OutlineInputBorder(
                       borderRadius: AppShapes.roundedDefault,
@@ -1118,7 +1123,7 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
               const SizedBox(width: 4),
               IconButton(
                 icon: const Icon(Symbols.delete, size: 20, color: AppColors.error),
-                tooltip: 'Hapus part',
+                tooltip: 'Hapus suku cadang',
                 onPressed: () => _removePartRow(index),
               ),
             ],

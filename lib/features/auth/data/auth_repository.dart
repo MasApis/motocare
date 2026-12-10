@@ -41,7 +41,9 @@ class AuthRepository {
             'Email atau kata sandi salah. Periksa kembali dan coba lagi.',
           );
         case 'invalid-email':
-          throw const AuthException('Format email tidak valid.');
+          throw const AuthException(
+            'Periksa penulisan email, misalnya nama@email.com.',
+          );
         case 'user-disabled':
           throw const AuthException(
             'Akun ini telah dinonaktifkan. Hubungi dukungan.',
@@ -81,7 +83,9 @@ class AuthRepository {
             'Kata sandi terlalu lemah. Gunakan minimal 6 karakter.',
           );
         case 'invalid-email':
-          throw const AuthException('Format email tidak valid.');
+          throw const AuthException(
+            'Periksa penulisan email, misalnya nama@email.com.',
+          );
         default:
           throw const AuthException(
             'Terjadi kesalahan. Periksa koneksi internet dan coba lagi.',

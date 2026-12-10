@@ -53,14 +53,14 @@ class NotificationPermissionBanner extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Pengingat Servis Belum Aktif',
+                          'Aktifkan pengingat servis',
                           style: AppTypography.labelMd(
                             color: AppColors.statusWarningText,
                           ).copyWith(fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Izin notifikasi belum diaktifkan. Anda tidak akan menerima pengingat otomatis saat oli atau V-belt mendekati batas habis.',
+                          'Izinkan MotoCare mengirim notifikasi agar Anda menerima pengingat saat jadwal penggantian oli atau V-belt mendekat.',
                           style: AppTypography.bodySm(
                             color: AppColors.onSurfaceVariant,
                           ),
@@ -92,7 +92,7 @@ class NotificationPermissionBanner extends ConsumerWidget {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text(
-                              'Izin notifikasi aktif! Pengingat servis otomatis telah diaktifkan.',
+                              'Pengingat servis telah diaktifkan.',
                             ),
                           ),
                         );

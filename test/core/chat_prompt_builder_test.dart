@@ -35,7 +35,7 @@ void main() {
 
       expect(summary.remainingKm, 1500);
       expect(summary.healthPercent, 75);
-      expect(summary.statusLabel, 'Aman');
+      expect(summary.statusLabel, 'Belum perlu diganti');
     });
 
     test('buildSystemInstruction memuat peran mekanik matic, data motor, dan guardrail', () {
@@ -70,8 +70,8 @@ void main() {
 
       // Verifikasi peran & prinsip matic
       expect(instruction, contains('MotoAI'));
-      expect(instruction, contains('mekanik ahli khusus sepeda motor matic'));
-      expect(instruction, contains('CVT (Continuous Variable Transmission)'));
+      expect(instruction, contains('asisten mekanik sepeda motor matic'));
+      expect(instruction, contains('CVT (transmisi otomatis)'));
       expect(instruction, contains('TIDAK MEMILIKI: rantai roda'));
 
       // Verifikasi data motor aktif
@@ -82,9 +82,9 @@ void main() {
       expect(instruction, contains('V-Belt'));
 
       // Verifikasi struktur diagnosa dan guardrail
-      expect(instruction, contains('Dugaan Penyebab'));
-      expect(instruction, contains('Solusi / Cek Mandiri'));
-      expect(instruction, contains('Saran Bengkel'));
+      expect(instruction, contains('Kemungkinan penyebab'));
+      expect(instruction, contains('Yang bisa diperiksa sendiri'));
+      expect(instruction, contains('Yang bisa diminta ke bengkel'));
       expect(instruction, contains('tolak dengan ramah dan sopan'));
     });
 

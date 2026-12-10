@@ -78,7 +78,7 @@ void main() {
   }
 
   group('ServiceHistoryScreen Widget Tests', () {
-    testWidgets('menampilkan penanda "Menunggu dikirim" untuk catatan yang belum terkirim',
+    testWidgets('menampilkan penanda data tersimpan di HP untuk catatan yang belum terkirim',
         (tester) async {
       await tester.pumpWidget(
         buildTestableHistoryScreen(
@@ -89,11 +89,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Menunggu dikirim'), findsOneWidget);
+      expect(
+        find.text('Tersimpan di HP; akan dikirim saat internet tersedia.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets(
-        'penanda "Menunggu dikirim" tidak membuat overflow di layar sempit',
+        'penanda data tersimpan di HP tidak membuat overflow di layar sempit',
         (tester) async {
       // Lebar 360 dp, seperti kasus di HP pengguna (badge menabrak harga)
       tester.view.physicalSize = const Size(360, 800);
@@ -111,7 +114,10 @@ void main() {
 
       // Overflow dilaporkan Flutter sebagai exception saat test
       expect(tester.takeException(), isNull);
-      expect(find.text('Menunggu dikirim'), findsOneWidget);
+      expect(
+        find.text('Tersimpan di HP; akan dikirim saat internet tersedia.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('tidak menampilkan penanda untuk catatan yang sudah terkirim',
@@ -119,7 +125,10 @@ void main() {
       await tester.pumpWidget(buildTestableHistoryScreen());
       await tester.pumpAndSettle();
 
-      expect(find.text('Menunggu dikirim'), findsNothing);
+      expect(
+        find.text('Tersimpan di HP; akan dikirim saat internet tersedia.'),
+        findsNothing,
+      );
     });
 
     testWidgets('menampilkan linimasa servis lengkap, format rupiah, dan tanggal Indonesia', (tester) async {

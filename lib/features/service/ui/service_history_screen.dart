@@ -44,7 +44,7 @@ class ServiceHistoryScreen extends ConsumerWidget {
           ],
         ),
         content: Text(
-          'Catatan servis (${record.formattedDate} • ${record.itemsSummary}) pada $vehicleName akan dihapus. Kartu komponen akan kembali menghitung sisa masa pakai dari servis sebelumnya atau baseline awal.',
+          'Catatan servis (${record.formattedDate} • ${record.itemsSummary}) pada $vehicleName akan dihapus. Perkiraan jadwal komponen akan dihitung dari servis sebelumnya atau angka KM saat motor pertama kali didaftarkan.',
           style: AppTypography.bodyMd(),
         ),
         actions: [
@@ -123,7 +123,7 @@ class ServiceHistoryScreen extends ConsumerWidget {
               style: AppTypography.headlineSm().copyWith(fontWeight: FontWeight.w700),
             ),
             Text(
-              'Log pemeliharaan & penggantian suku cadang',
+              'Catatan perawatan dan penggantian suku cadang',
               style: AppTypography.labelCaps(color: AppColors.onSurfaceVariant),
             ),
           ],
@@ -193,28 +193,31 @@ class ServiceHistoryScreen extends ConsumerWidget {
                 loading: () => const Center(
                   child: CircularProgressIndicator(),
                 ),
-                error: (error, _) => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.xl),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Symbols.error, size: 48, color: AppColors.error),
-                        const SizedBox(height: AppSpacing.md),
-                        Text(
-                          'Gagal memuat riwayat servis',
-                          style: AppTypography.headlineSm(),
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          error.toString(),
-                          style: AppTypography.bodySm(color: AppColors.onSurfaceVariant),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
+                error: (error, _) {
+                  debugPrint('Gagal memuat riwayat servis: $error');
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.xl),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Symbols.error, size: 48, color: AppColors.error),
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            'Riwayat servis belum berhasil dimuat',
+                            style: AppTypography.headlineSm(),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'Periksa koneksi internet, lalu coba lagi.',
+                            style: AppTypography.bodySm(color: AppColors.onSurfaceVariant),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
                 data: (records) {
                   if (records.isEmpty) {
                     return _buildEmptyState(context, ref, vehicles);
@@ -284,7 +287,7 @@ class ServiceHistoryScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Catat servis berkala Anda agar pemakaian suku cadang dan total pengeluaran terpantau rapi.',
+              'Catat servis agar riwayat perawatan dan biayanya mudah dilihat.',
               style: AppTypography.bodyMd(color: AppColors.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),

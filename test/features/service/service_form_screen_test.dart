@@ -46,30 +46,31 @@ void main() {
       expect(find.text('Form Catat Servis'), findsOneWidget);
       expect(find.text('MOTOR AKTIF'), findsOneWidget);
       expect(find.textContaining('Honda Vario 160 ABS'), findsWidgets);
-      expect(find.text('Odo: 14.280 KM'), findsOneWidget);
+      expect(find.text('KM motor saat ini: 14.280 km'), findsOneWidget);
 
       // Pilihan Komponen Utama (Matic)
       expect(find.text('KOMPONEN UTAMA (MATIC)'), findsOneWidget);
       expect(find.text('Oli Mesin'), findsOneWidget);
-      expect(find.text('Oli Gardan'), findsOneWidget);
-      expect(find.text('V-Belt (CVT)'), findsOneWidget);
+      expect(find.text('Oli Gardan (oli transmisi belakang)'), findsOneWidget);
+      expect(find.text('V-belt (sabuk penggerak)'), findsOneWidget);
 
-      // Part Lain yang Diganti
-      expect(find.text('PART LAIN YANG DIGANTI'), findsOneWidget);
-      expect(find.text('Tambah Part Lain'), findsOneWidget);
+      // Suku cadang lain yang diganti
+      expect(find.text('SUKU CADANG LAIN YANG DIGANTI'), findsOneWidget);
+      expect(find.text('Tambah suku cadang'), findsOneWidget);
 
       // Label Kolom Input
-      expect(find.text('ODOMETER SAAT SERVIS (KM)'), findsOneWidget);
+      expect(find.text('ANGKA KM SAAT SERVIS'), findsOneWidget);
       expect(find.text('TANGGAL SERVIS'), findsOneWidget);
       expect(find.text('NAMA BENGKEL / TEMPAT PENGERJAAN'), findsOneWidget);
-      expect(find.text('TOTAL BIAYA SERVIS & SUKU CADANG (SATU KUNJUNGAN)'), findsOneWidget);
-      expect(find.text('CATATAN MEKANIK / KELUHAN (OPSIONAL)'), findsOneWidget);
+      expect(find.text('TOTAL BIAYA KUNJUNGAN'), findsOneWidget);
+      expect(find.text('Termasuk biaya servis dan suku cadang.'), findsOneWidget);
+      expect(find.text('CATATAN SERVIS (OPSIONAL)'), findsOneWidget);
 
       // Tombol Simpan
       expect(find.text('Simpan Catatan Servis'), findsOneWidget);
     });
 
-    testWidgets('tombol Gunakan KM Terkini mengisi nilai KM odometer', (tester) async {
+    testWidgets('tombol Gunakan KM saat ini mengisi nilai KM motor', (tester) async {
       await tester.pumpWidget(buildTestableScreen());
       await tester.pumpAndSettle();
 
@@ -78,8 +79,8 @@ void main() {
       await tester.enterText(kmFieldFinder, '');
       await tester.pumpAndSettle();
 
-      // Tap tombol "Gunakan KM Terkini"
-      final useCurrentKmBtn = find.textContaining('Gunakan KM Terkini');
+      // Tap tombol "Gunakan KM saat ini"
+      final useCurrentKmBtn = find.textContaining('Gunakan KM saat ini');
       expect(useCurrentKmBtn, findsOneWidget);
       await tester.tap(useCurrentKmBtn);
       await tester.pumpAndSettle();
@@ -99,25 +100,25 @@ void main() {
       expect(find.text('Dibersihkan'), findsOneWidget);
     });
 
-    testWidgets('bisa menambah dan menghapus baris part lain', (tester) async {
+    testWidgets('bisa menambah dan menghapus baris suku cadang lain', (tester) async {
       await tester.pumpWidget(buildTestableScreen());
       await tester.pumpAndSettle();
 
-      final addPartBtn = find.text('Tambah Part Lain');
+      final addPartBtn = find.text('Tambah suku cadang');
       await tester.ensureVisible(addPartBtn);
       await tester.tap(addPartBtn);
       await tester.pumpAndSettle();
 
-      final deleteBtn = find.byTooltip('Hapus part');
+      final deleteBtn = find.byTooltip('Hapus suku cadang');
       expect(deleteBtn, findsOneWidget);
-      expect(find.text('Nama part (mis. Roller, Busi)'), findsOneWidget);
+      expect(find.text('Nama suku cadang (mis. Roller, Busi)'), findsOneWidget);
 
       // Hapus baris part
       await tester.ensureVisible(deleteBtn);
       await tester.tap(deleteBtn);
       await tester.pumpAndSettle();
 
-      expect(find.byTooltip('Hapus part'), findsNothing);
+      expect(find.byTooltip('Hapus suku cadang'), findsNothing);
     });
 
     testWidgets('menolak submit jika input wajib kosong dengan pesan error yang jelas', (tester) async {
@@ -145,7 +146,7 @@ void main() {
       expect(find.text('Kilometer servis wajib diisi'), findsOneWidget);
       expect(find.text('Nama bengkel atau tempat servis wajib diisi'), findsOneWidget);
       expect(find.text('Total biaya wajib diisi (ketik 0 jika gratis)'), findsOneWidget);
-      expect(find.text('Pilih minimal satu komponen atau tambahkan part lain'), findsOneWidget);
+      expect(find.text('Pilih komponen yang diservis atau tambahkan suku cadang.'), findsOneWidget);
     });
 
     testWidgets('tidak terjadi overflow pada layar ponsel standar Android (392.7 dan 360 dp)', (tester) async {
@@ -160,8 +161,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('ODOMETER SAAT SERVIS (KM)'), findsOneWidget);
-      expect(find.textContaining('Gunakan KM Terkini'), findsOneWidget);
+      expect(find.text('ANGKA KM SAAT SERVIS'), findsOneWidget);
+      expect(find.textContaining('Gunakan KM saat ini'), findsOneWidget);
     });
   });
 }

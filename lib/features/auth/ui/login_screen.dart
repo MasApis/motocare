@@ -135,7 +135,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Pantau kesehatan dan rawat motormu dengan cerdas & mandiri langsung dari smartphone.',
+          'Catat kilometer dan servis motor. MotoCare membantu mengingatkan jadwal ganti oli dan V-belt serta mencatat biaya perawatan.',
           style: AppTypography.bodyMd(color: AppColors.onSurfaceVariant),
         ),
       ],

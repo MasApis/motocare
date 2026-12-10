@@ -10,6 +10,7 @@ import '../../../shared/theme/app_shapes.dart';
 import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../vehicles/data/models/vehicle_model.dart';
+import '../data/odometer_repository.dart';
 import '../providers/odometer_providers.dart';
 
 /// Modal dialog form update odometer sesuai desain beranda_status_motor_2
@@ -111,10 +112,13 @@ class _UpdateOdometerDialogState extends ConsumerState<UpdateOdometerDialog> {
       if (!mounted) return;
       Navigator.of(context).pop(result.status);
     } catch (e) {
+      debugPrint('Gagal menyimpan angka KM motor: $e');
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = e.toString();
+        _errorMessage = e is OdometerException
+            ? e.message
+            : 'Angka KM belum berhasil disimpan. Periksa koneksi internet, lalu coba lagi.';
       });
     }
   }
@@ -154,7 +158,7 @@ class _UpdateOdometerDialogState extends ConsumerState<UpdateOdometerDialog> {
                           ),
                           const SizedBox(width: AppSpacing.sm),
                           Text(
-                            'Update Odometer',
+                            'Perbarui KM motor',
                             style: AppTypography.headlineSm().copyWith(
                               fontWeight: FontWeight.w700,
                             ),
@@ -171,7 +175,7 @@ class _UpdateOdometerDialogState extends ConsumerState<UpdateOdometerDialog> {
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'Masukkan angka speedometer motor saat ini untuk memperbarui perkiraan jadwal servis.',
+                    'Masukkan angka KM di speedometer untuk memperbarui perkiraan jadwal servis.',
                     style: AppTypography.bodySm(
                       color: AppColors.onSurfaceVariant,
                     ),
@@ -180,7 +184,7 @@ class _UpdateOdometerDialogState extends ConsumerState<UpdateOdometerDialog> {
 
                   // Label Input KM
                   Text(
-                    'ANGKA KILOMETER BARU (KM)',
+                    'ANGKA KM DI SPEEDOMETER',
                     style: AppTypography.labelCaps(
                       color: AppColors.onSurfaceVariant,
                     ),

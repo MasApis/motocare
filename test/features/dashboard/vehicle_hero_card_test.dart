@@ -38,7 +38,7 @@ void main() {
   }
 
   group('VehicleHeroCard Widget Tests', () {
-    testWidgets('menampilkan info motor, odometer, dan default rata-rata "± 20 km/hari" saat data kurang', (tester) async {
+    testWidgets('menampilkan info motor dan rata-rata harian saat data kurang', (tester) async {
       await tester.pumpWidget(
         buildTestableWidget(
           child: VehicleHeroCard(
@@ -56,17 +56,16 @@ void main() {
       expect(find.text('Honda Vario 160 • B 4821 KLS'), findsOneWidget);
       expect(find.text('MOTOR 1 DARI 2'), findsOneWidget);
 
-      // Verifikasi Odometer tercatat
-      expect(find.text('ODOMETER TERCATAT'), findsOneWidget);
+      // Verifikasi angka KM motor tercatat
+      expect(find.text('KM MOTOR TERCATAT'), findsOneWidget);
       expect(find.text('14.280'), findsOneWidget);
       expect(find.text('KM'), findsOneWidget);
 
       // Verifikasi rata-rata fallback 20 km/hari
-      expect(find.text('Rata-rata '), findsOneWidget);
-      expect(find.text('± 20 km/hari'), findsOneWidget);
+      expect(find.text('Sekitar 20 km per hari'), findsOneWidget);
 
-      // Verifikasi tombol Update KM Hari Ini
-      expect(find.text('Update KM Hari Ini'), findsOneWidget);
+      // Verifikasi tombol Perbarui KM
+      expect(find.text('Perbarui KM'), findsOneWidget);
     });
 
     testWidgets('menampilkan rata-rata terhitung saat data normal tersedia', (tester) async {
@@ -97,7 +96,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('14.380'), findsOneWidget);
-      expect(find.text('± 25 km/hari'), findsOneWidget);
+      expect(find.text('Sekitar 25 km per hari'), findsOneWidget);
     });
   });
 }

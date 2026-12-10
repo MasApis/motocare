@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:motocare/core/report_calculator.dart';
 import 'package:motocare/core/service_calculator.dart';
 import 'package:motocare/features/reports/ui/monthly_report_screen.dart';
 import 'package:motocare/features/service/data/models/service_record_model.dart';
@@ -58,9 +59,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Laporan Bulanan'), findsOneWidget);
-    expect(find.text('PENGELUARAN BULAN INI'), findsOneWidget);
+    expect(
+      find.text(
+        'TOTAL PENGELUARAN ${ReportCalculator.formatMonthYear(DateTime.now()).toUpperCase()}',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Rp 0'), findsOneWidget);
-    expect(find.text('Belum ada transaksi servis tercatat'), findsOneWidget);
+    expect(
+      find.text(
+        'Belum ada transaksi servis pada ${ReportCalculator.formatMonthYear(DateTime.now())}',
+      ),
+      findsOneWidget,
+    );
 
     // Kriteria F8: Bulan tanpa data menampilkan pesan yang jelas, bukan PDF kosong
     expect(find.text('Belum Ada Catatan Servis'), findsOneWidget);
@@ -68,7 +79,7 @@ void main() {
 
     // Tombol Unduh Laporan PDF dinonaktifkan jika tidak ada data
     final downloadButton = tester.widget<ElevatedButton>(
-      find.widgetWithText(ElevatedButton, 'Unduh Laporan PDF'),
+      find.widgetWithText(ElevatedButton, 'Unduh laporan servis (PDF)'),
     );
     expect(downloadButton.onPressed, isNull);
   });
@@ -102,7 +113,7 @@ void main() {
 
     // Total pengeluaran terhitung dan muncul di kartu ringkasan serta di catatan servis
     expect(find.text('Rp 150.000'), findsNWidgets(2));
-    expect(find.text('1 catatan servis pada bulan ini'), findsOneWidget);
+    expect(find.textContaining('1 catatan servis pada '), findsOneWidget);
 
     // Daftar rincian tampil
     expect(find.text('Rincian Servis'), findsOneWidget);
@@ -111,26 +122,38 @@ void main() {
 
     // Tombol Unduh Laporan PDF aktif
     final downloadButton = tester.widget<ElevatedButton>(
-      find.widgetWithText(ElevatedButton, 'Unduh Laporan PDF'),
+      find.widgetWithText(ElevatedButton, 'Unduh laporan servis (PDF)'),
     );
     expect(downloadButton.onPressed, isNotNull);
   });
 
   testWidgets('bisa berpindah bulan dengan tombol navigasi chevron', (tester) async {
+    final now = DateTime.now();
     await tester.pumpWidget(createWidget(
       vehicle: testVehicle,
       records: [],
     ));
     await tester.pumpAndSettle();
 
-    // Dapatkan teks bulan awal
+    expect(
+      find.text(
+        'TOTAL PENGELUARAN ${ReportCalculator.formatMonthYear(now).toUpperCase()}',
+      ),
+      findsOneWidget,
+    );
+
     final prevMonthButton = find.byTooltip('Bulan Sebelumnya');
     expect(prevMonthButton, findsOneWidget);
 
     await tester.tap(prevMonthButton);
     await tester.pumpAndSettle();
 
-    // Bulan mundur berhasil di-trigger tanpa error
-    expect(find.byType(MonthlyReportScreen), findsOneWidget);
+    final previousMonth = DateTime(now.year, now.month - 1);
+    expect(
+      find.text(
+        'TOTAL PENGELUARAN ${ReportCalculator.formatMonthYear(previousMonth).toUpperCase()}',
+      ),
+      findsOneWidget,
+    );
   });
 }

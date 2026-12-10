@@ -13,7 +13,7 @@ import '../../../../shared/widgets/app_status_badge.dart';
 import '../../../../shared/widgets/pending_sync_badge.dart';
 
 /// Kartu status kesehatan komponen motor
-/// Menampilkan ikon, nama komponen, interval, badge status (Aman/Peringatan/Batas habis),
+/// Menampilkan ikon, nama komponen, jarak penggantian, badge perkiraan jadwal,
 /// progress bar pemakaian, persentase terpakai, dan sisa jarak tempuh (km).
 /// Mengikuti desain docs/design/beranda_status_motor_2 dan aturan docs/SPEC.md (F3).
 class ComponentHealthCard extends StatelessWidget {
@@ -114,7 +114,7 @@ class ComponentHealthCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Interval tiap ${_formatKm(intervalKm)} km',
+                              'Jarak antar penggantian: ${_formatKm(intervalKm)} km',
                               style: AppTypography.bodySm(
                                 color: AppColors.onSurfaceVariant,
                               ),
@@ -128,8 +128,11 @@ class ComponentHealthCard extends StatelessWidget {
                       ),
                       const SizedBox(width: AppSpacing.xs),
 
-                      // Badge Status (Aman / Peringatan / Batas habis)
-                      AppStatusBadge.fromComponentStatus(health.status),
+                      // Status menunjukkan perkiraan jadwal, bukan kondisi fisik.
+                      AppStatusBadge.fromComponentStatus(
+                        health.status,
+                        customLabel: health.statusLabel,
+                      ),
                     ],
                   ),
 
@@ -144,33 +147,35 @@ class ComponentHealthCard extends StatelessWidget {
 
                   const SizedBox(height: AppSpacing.xs),
 
-                  // Teks Metrik di Bawah Bar
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // Persentase Terpakai
-                      Text(
-                        '${health.usedPercentage.round()}% terpakai',
-                        style: AppTypography.labelCaps(
-                          color: AppColors.onSurfaceVariant,
-                        ),
-                      ),
-
-                      // Sisa Jarak KM (atau Lewat X km jika melebihi interval)
-                      Text(
-                        _formatRemainingKmText(health.remainingKm),
-                        style:
-                            AppTypography.labelCaps(
-                              color: health.status == ComponentStatus.safe
-                                  ? AppColors.onSurfaceVariant
-                                  : health.color,
-                            ).copyWith(
-                              fontWeight: health.status == ComponentStatus.safe
-                                  ? FontWeight.w600
-                                  : FontWeight.w800,
-                            ),
-                      ),
-                    ],
+                  Text(
+                    '${health.usedPercentage.round()}% jarak menuju jadwal ganti sudah terpakai.',
+                    style: AppTypography.bodySm(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Perkiraan berdasarkan jarak tempuh, bukan pemeriksaan fisik komponen.',
+                    style: AppTypography.labelCaps(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      _formatRemainingKmText(health.remainingKm),
+                      style:
+                          AppTypography.labelCaps(
+                            color: health.status == ComponentStatus.safe
+                                ? AppColors.onSurfaceVariant
+                                : health.color,
+                          ).copyWith(
+                            fontWeight: health.status == ComponentStatus.safe
+                                ? FontWeight.w600
+                                : FontWeight.w800,
+                          ),
+                    ),
                   ),
                 ],
               ),

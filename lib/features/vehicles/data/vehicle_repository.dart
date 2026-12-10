@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import '../../../core/save_status.dart';
 import '../../../core/vehicle_components.dart';
 import 'models/vehicle_component_model.dart';
@@ -99,10 +100,16 @@ class VehicleRepository {
       final status = await awaitServerAck(batch.commit());
       return (value: vehicleId, status: status);
     } on FirebaseException catch (e) {
-      throw VehicleException(e.message ?? 'Gagal menambahkan motor.');
+      debugPrint('Gagal menambahkan motor: $e');
+      throw const VehicleException(
+        'Motor belum berhasil disimpan. Periksa koneksi internet, lalu coba lagi.',
+      );
     } catch (e) {
       if (e is VehicleException) rethrow;
-      throw VehicleException('Terjadi kesalahan: $e');
+      debugPrint('Gagal menambahkan motor: $e');
+      throw const VehicleException(
+        'Motor belum berhasil disimpan. Periksa koneksi internet, lalu coba lagi.',
+      );
     }
   }
 
@@ -137,10 +144,16 @@ class VehicleRepository {
       final status = await awaitServerAck(vehicleDoc.update(dataToUpdate));
       return status;
     } on FirebaseException catch (e) {
-      throw VehicleException(e.message ?? 'Gagal memperbarui data motor.');
+      debugPrint('Gagal memperbarui data motor: $e');
+      throw const VehicleException(
+        'Perubahan motor belum berhasil disimpan. Periksa koneksi internet, lalu coba lagi.',
+      );
     } catch (e) {
       if (e is VehicleException) rethrow;
-      throw VehicleException('Terjadi kesalahan: $e');
+      debugPrint('Gagal memperbarui data motor: $e');
+      throw const VehicleException(
+        'Perubahan motor belum berhasil disimpan. Periksa koneksi internet, lalu coba lagi.',
+      );
     }
   }
 
@@ -152,7 +165,9 @@ class VehicleRepository {
   }) async {
     try {
       if (intervalKm <= 0) {
-        throw const VehicleException('Interval harus lebih besar dari 0 km.');
+        throw const VehicleException(
+          'Jarak penggantian harus lebih dari 0 km.',
+        );
       }
       final uid = _getRequiredUid();
       final compDoc = _componentsRef(vehicleId, uid).doc(componentType);
@@ -163,10 +178,16 @@ class VehicleRepository {
       }, SetOptions(merge: true)));
       return status;
     } on FirebaseException catch (e) {
-      throw VehicleException(e.message ?? 'Gagal memperbarui interval komponen.');
+      debugPrint('Gagal memperbarui jarak penggantian komponen: $e');
+      throw const VehicleException(
+        'Jadwal penggantian belum berhasil disimpan. Periksa koneksi internet, lalu coba lagi.',
+      );
     } catch (e) {
       if (e is VehicleException) rethrow;
-      throw VehicleException('Terjadi kesalahan: $e');
+      debugPrint('Gagal memperbarui jarak penggantian komponen: $e');
+      throw const VehicleException(
+        'Jadwal penggantian belum berhasil disimpan. Periksa koneksi internet, lalu coba lagi.',
+      );
     }
   }
 
@@ -198,10 +219,16 @@ class VehicleRepository {
       final status = await awaitServerAck(batch.commit());
       return status;
     } on FirebaseException catch (e) {
-      throw VehicleException(e.message ?? 'Gagal menghapus motor.');
+      debugPrint('Gagal menghapus motor: $e');
+      throw const VehicleException(
+        'Motor belum berhasil dihapus. Periksa koneksi internet, lalu coba lagi.',
+      );
     } catch (e) {
       if (e is VehicleException) rethrow;
-      throw VehicleException('Terjadi kesalahan: $e');
+      debugPrint('Gagal menghapus motor: $e');
+      throw const VehicleException(
+        'Motor belum berhasil dihapus. Periksa koneksi internet, lalu coba lagi.',
+      );
     }
   }
 
@@ -276,7 +303,10 @@ class VehicleRepository {
         SetOptions(merge: true),
       ));
     } on FirebaseException catch (e) {
-      throw VehicleException(e.message ?? 'Gagal menyimpan status notifikasi.');
+      debugPrint('Gagal menyimpan status pengingat servis: $e');
+      throw const VehicleException(
+        'Pengingat servis belum berhasil disimpan. Periksa koneksi internet, lalu coba lagi.',
+      );
     }
   }
 }

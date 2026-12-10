@@ -133,8 +133,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         ),
                         child: Text(
                           switch (connectionStatus) {
-                            ConnectionStatus.online => 'Online',
-                            ConnectionStatus.offline => 'Offline',
+                            ConnectionStatus.online => 'Internet tersambung',
+                            ConnectionStatus.offline => 'Internet terputus',
                             ConnectionStatus.checking => 'Memeriksa',
                           },
                           style: AppTypography.labelCaps(
@@ -167,7 +167,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         actions: [
           IconButton(
             icon: const Icon(Symbols.key),
-            tooltip: 'Kunci API',
+            tooltip: 'Atur kode akses AI',
             onPressed: () => ApiKeyDialog.show(context),
           ),
           if (chatState.messages.isNotEmpty)
@@ -199,7 +199,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'Konteks: $vehicleDisplayName (${activeVehicle?.currentKm ?? 0} km)',
+                    'Motor yang dibahas: $vehicleDisplayName - ${activeVehicle?.currentKm ?? 0} km',
                     style: AppTypography.labelMd(color: AppColors.onSurface),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -299,9 +299,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Kunci gratis dari Groq dipakai agar biaya AI dibebankan ke akun '
-            'Anda sendiri, bukan ke pembuat aplikasi. Kunci disimpan hanya di '
-            'HP ini.',
+            'Kode akses untuk memakai layanan AI. Pemakaian mengurangi batas gratis akun Groq Anda. Simpan kode ini dan jangan bagikan; kode hanya disimpan di HP ini.',
             style: AppTypography.bodyMd(color: AppColors.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
@@ -313,9 +311,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Langkah: buka console.groq.com/keys di browser, masuk dengan '
-            'akun Google, tekan "Create API Key", lalu tempel di sini. Gratis, '
-            'tanpa kartu kredit.',
+            'Langkah: buka console.groq.com/keys, masuk ke akun Groq, pilih "Create API Key", salin kode, lalu kembali ke aplikasi dan tempel melalui "Atur Kunci API". Jangan bagikan kode ini.',
             style: AppTypography.bodySm(color: AppColors.outline),
             textAlign: TextAlign.center,
           ),
@@ -353,7 +349,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Saya siap membantu mendiagnosa keluhan motor matic $vehicleDisplayName Anda.',
+            'Saya siap membantu mendiagnosis keluhan motor matic $vehicleDisplayName Anda.',
             style: AppTypography.bodyMd(color: AppColors.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
@@ -384,13 +380,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 _buildExampleChip(
-                  'Tarikan awal gredek dan getar saat gas dibuka pelan.',
+                  'Motor bergetar atau tersendat saat mulai berjalan (sering disebut gredek).',
                 ),
                 _buildExampleChip(
                   'Ada suara decit di area CVT saat motor melaju.',
                 ),
                 _buildExampleChip(
-                  'Kapan waktu ideal servis besar dan ganti v-belt?',
+                  'Kapan motor perlu servis menyeluruh, termasuk pemeriksaan CVT dan rem?',
                 ),
               ],
             ),
@@ -438,7 +434,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
-  /// Bubble animasi indikator mengetik / menganalisa
+  /// Bubble animasi indikator mengetik / menganalisis
   Widget _buildLoadingBubble() {
     return Container(
       margin: const EdgeInsets.symmetric(
@@ -485,7 +481,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'MotoAI sedang menganalisa...',
+                  'MotoAI sedang menganalisis...',
                   style: AppTypography.bodySm(
                     color: AppColors.onSurfaceVariant,
                   ),

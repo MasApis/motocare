@@ -26,7 +26,7 @@ void main() {
     // Verifikasi pesan ramah dan penjelasan dampak tampil
     expect(find.text('Pengingat Servis Belum Aktif'), findsOneWidget);
     expect(
-      find.textContaining('Izin notifikasi belum diaktifkan'),
+      find.textContaining('Izinkan MotoCare mengirim notifikasi'),
       findsOneWidget,
     );
     expect(find.text('Aktifkan Notifikasi'), findsOneWidget);

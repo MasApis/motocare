@@ -43,8 +43,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verifikasi judul dialog
-      expect(find.text('Update Odometer'), findsOneWidget);
-      expect(find.text('ANGKA KILOMETER BARU (KM)'), findsOneWidget);
+      expect(find.text('Perbarui KM motor'), findsOneWidget);
+      expect(find.text('ANGKA KM DI SPEEDOMETER'), findsOneWidget);
       expect(find.text('Tercatat sebelumnya: 14.280 KM'), findsOneWidget);
 
       // Verifikasi input berisi KM saat ini sebagai nilai awal
@@ -125,7 +125,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('KM baru tidak boleh lebih kecil dari KM terakhir (14280 KM)'),
+        find.text(
+          'Angka KM baru tidak boleh lebih kecil dari catatan terakhir (14280 KM).',
+        ),
         findsOneWidget,
       );
     });
@@ -145,13 +147,13 @@ void main() {
       await tester.tap(find.text('Buka Modal'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Update Odometer'), findsOneWidget);
+      expect(find.text('Perbarui KM motor'), findsOneWidget);
 
       await tester.tap(find.text('Batal'));
       await tester.pumpAndSettle();
 
       // Dialog harus tertutup
-      expect(find.text('Update Odometer'), findsNothing);
+      expect(find.text('Perbarui KM motor'), findsNothing);
     });
   });
 }

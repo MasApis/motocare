@@ -103,9 +103,9 @@ void main() {
     });
 
     test('formatDailyAverageKm memformat angka dengan "± X km/hari"', () {
-      expect(formatDailyAverageKm(20.0), equals('± 20 km/hari'));
-      expect(formatDailyAverageKm(25.4), equals('± 25 km/hari'));
-      expect(formatDailyAverageKm(21.8), equals('± 22 km/hari'));
+      expect(formatDailyAverageKm(20.0), equals('Sekitar 20 km per hari'));
+      expect(formatDailyAverageKm(25.4), equals('Sekitar 25 km per hari'));
+      expect(formatDailyAverageKm(21.8), equals('Sekitar 22 km per hari'));
     });
   });
 }

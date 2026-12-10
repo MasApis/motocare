@@ -15,7 +15,7 @@ import 'package:motocare/features/chatbot/ui/chat_screen.dart';
 
 /// Fake ChatRepository untuk pengujian widget
 class FakeChatRepository implements ChatRepository {
-  FakeChatRepository({this.shouldThrow = false, this.reply = 'Dugaan CVT gredek karena roller aus.'});
+  FakeChatRepository({this.shouldThrow = false, this.reply = 'Kemungkinan penyebab: CVT mungkin kotor.'});
 
   bool shouldThrow;
   String reply;
@@ -124,8 +124,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verifikasi bubble AI dan disclaimer
-    expect(find.text('Dugaan CVT gredek karena roller aus.'), findsOneWidget);
-    expect(find.text('Analisa MotoAI'), findsOneWidget);
+    expect(find.text('Kemungkinan penyebab: CVT mungkin kotor.'), findsOneWidget);
+    expect(find.text('Analisis MotoAI'), findsOneWidget);
     expect(find.text(ChatPromptBuilder.disclaimerText), findsOneWidget);
   });
 
@@ -158,7 +158,7 @@ void main() {
     await tester.tap(sendButtonFinder);
     await tester.pumpAndSettle();
 
-    expect(find.text('Gagal Memproses'), findsOneWidget);
+    expect(find.text('MotoAI belum bisa membalas'), findsOneWidget);
     expect(
       find.text('Koneksi internet terputus. Mohon periksa sambungan internet Anda dan coba lagi.'),
       findsOneWidget,
@@ -216,7 +216,7 @@ void main() {
     expect(find.text('V-belt bunyi decit'), findsNothing);
   });
 
-  testWidgets('Badge berubah menjadi Offline saat internet tidak tersedia',
+  testWidgets('Badge berubah menjadi Internet terputus saat jaringan tidak tersedia',
       (WidgetTester tester) async {
     final fakeRepo = FakeChatRepository();
 
@@ -236,11 +236,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Offline'), findsOneWidget);
-    expect(find.text('Online'), findsNothing);
+    expect(find.text('Internet terputus'), findsOneWidget);
+    expect(find.text('Internet tersambung'), findsNothing);
   });
 
-  testWidgets('Badge berubah menjadi Online saat internet tersedia',
+  testWidgets('Badge berubah menjadi Internet tersambung saat jaringan tersedia',
       (WidgetTester tester) async {
     final fakeRepo = FakeChatRepository();
 
@@ -260,8 +260,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Online'), findsOneWidget);
-    expect(find.text('Offline'), findsNothing);
+    expect(find.text('Internet tersambung'), findsOneWidget);
+    expect(find.text('Internet terputus'), findsNothing);
   });
 
   testWidgets('Menampilkan ajakan mengatur kunci saat kunci belum ada',

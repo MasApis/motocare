@@ -12,7 +12,7 @@ enum AppStatusType {
 }
 
 /// Badge status berbentuk pill (rounded-full) dengan titik indikator warna
-/// Digunakan untuk menandai status kesehatan komponen: Aman, Peringatan, atau Batas Habis
+/// Digunakan untuk menandai perkiraan jadwal penggantian komponen.
 class AppStatusBadge extends StatelessWidget {
   const AppStatusBadge({
     super.key,
@@ -51,30 +51,30 @@ class AppStatusBadge extends StatelessWidget {
   }
 
 
-  /// Factory untuk status Aman (> 30% sesuai SPEC)
+  /// Factory untuk komponen yang belum perlu diganti (> 30% sesuai SPEC)
   factory AppStatusBadge.safe({Key? key, String? label, bool showDot = true}) =>
       AppStatusBadge(
         key: key,
         status: AppStatusType.safe,
-        customLabel: label ?? 'Aman',
+        customLabel: label ?? 'Belum perlu diganti',
         showDot: showDot,
       );
 
-  /// Factory untuk status Peringatan (10% - 30% sesuai SPEC)
+  /// Factory untuk komponen yang mendekati jadwal (10% - 30% sesuai SPEC)
   factory AppStatusBadge.warning({Key? key, String? label, bool showDot = true}) =>
       AppStatusBadge(
         key: key,
         status: AppStatusType.warning,
-        customLabel: label ?? 'Peringatan',
+        customLabel: label ?? 'Mendekati jadwal',
         showDot: showDot,
       );
 
-  /// Factory untuk status Batas Habis (< 10% sesuai SPEC)
+  /// Factory untuk komponen yang perlu segera diganti (< 10% sesuai SPEC)
   factory AppStatusBadge.critical({Key? key, String? label, bool showDot = true}) =>
       AppStatusBadge(
         key: key,
         status: AppStatusType.critical,
-        customLabel: label ?? 'Batas habis',
+        customLabel: label ?? 'Segera ganti',
         showDot: showDot,
       );
 
@@ -94,19 +94,19 @@ class AppStatusBadge extends StatelessWidget {
         backgroundColor = AppColors.statusSafeBg;
         textColor = AppColors.statusSafeText;
         indicatorColor = AppColors.statusSafeIndicator;
-        labelText = customLabel ?? 'Aman';
+        labelText = customLabel ?? 'Belum perlu diganti';
         break;
       case AppStatusType.warning:
         backgroundColor = AppColors.statusWarningBg;
         textColor = AppColors.statusWarningText;
         indicatorColor = AppColors.statusWarningIndicator;
-        labelText = customLabel ?? 'Peringatan';
+        labelText = customLabel ?? 'Mendekati jadwal';
         break;
       case AppStatusType.critical:
         backgroundColor = AppColors.statusCriticalBg;
         textColor = AppColors.statusCriticalText;
         indicatorColor = AppColors.statusCriticalIndicator;
-        labelText = customLabel ?? 'Batas habis';
+        labelText = customLabel ?? 'Segera ganti';
         break;
     }
 

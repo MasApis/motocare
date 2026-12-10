@@ -42,7 +42,7 @@ class AppBottomNavBar extends StatelessWidget {
     ),
     AppBottomNavItem(
       icon: Symbols.menu_book,
-      label: 'Buku Servis',
+      label: 'Laporan',
     ),
     AppBottomNavItem(
       icon: Symbols.smart_toy,
