@@ -8,11 +8,26 @@ call code -r -g lib/features/chatbot/data/api_key_store.dart:24
 call code -r -g lib/core/connection_checker.dart:26
 call code -r -g android/app/build.gradle.kts:63
 echo.
-echo === Uji release build (diharapkan GAGAL karena keystore belum ada) ===
+call code -r -g android/app/src/main/AndroidManifest.xml:11
+call code -r -g docs/RELEASE_NOTES.md
+if not exist android\key.properties (
+  echo === Uji release build TANPA keystore: diharapkan GAGAL ===
+  call flutter build apk --release
+  echo.
+  echo Pesan "key.properties tidak ditemukan" memang disengaja ^(build.gradle.kts baris 63-76^).
+  echo Minta keystore dan key.properties ke Akbar lewat folder Drive tim untuk build rilis.
+  goto groq
+)
+echo === Build rilis bertanda tangan: APK dan AAB ===
 call flutter build apk --release
+call flutter build appbundle --release
 echo.
-echo Pesan "key.properties tidak ditemukan" di atas memang disengaja (lihat build.gradle.kts baris 63-76).
+echo === Verifikasi tanda tangan APK ===
+set "JAVA_HOME=C:\Program Files\Android\Android Studio\jbr"
+for /d %%D in ("%LOCALAPPDATA%\Android\Sdk\build-tools\*") do set "BT=%%D"
+call "%BT%\apksigner.bat" verify --verbose --print-certs build\app\outputs\flutter-apk\app-release.apk | findstr /b /c:"Verifies" /c:"Verified using v2" /c:"Signer #1 certificate DN"
 echo.
+:groq
 if "%GROQ_API_KEY%"=="" (
   echo Uji Groq dilewati. Untuk menjalankannya:  set GROQ_API_KEY=kunci_anda  lalu jalankan file ini lagi.
 ) else (

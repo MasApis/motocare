@@ -19,14 +19,14 @@ Tanda **[TUNJUK]** artinya arahkan kursor atau sorot baris itu di VS Code sambil
 | Pandu | `2_pandu_uiux.bat` | Membuka file tombol dan status, test widget, lalu demo teks besar di HP |
 | Jack | `3_jack_frontend.bat` | Membuka validasi KM dan test-nya, lalu `flutter analyze` dan `flutter test` |
 | Pit | `4_pit_frontend.bat` | Menjalankan MotoCare mode profile di HP, lalu tekan `v` untuk membuka DevTools |
-| Abdul | `5_abdul_backend.bat` | Membuka kode Groq dan Gradle, lalu uji release build dan uji Groq |
+| Abdul | `5_abdul_backend.bat` | Membuka kode Groq, Gradle, dan Manifest, lalu build rilis bertanda tangan dan uji Groq |
 | Akbar | `6_akbar_database.bat` | Membuka rules, lalu menyalakan emulator, uji keamanan, dan load test |
 
 ---
 
 ## 1. Fajri (UI/UX): Pembuka dan Uji Tampilan di HP
 
-**Demo:** klik `1_fajri_uiux.bat`. Aplikasi akan terbuka di HP. Laporan: hal. 1–4, Lampiran Gambar 10–18.
+**Demo:** klik `1_fajri_uiux.bat`. Aplikasi akan terbuka di HP. Laporan: hal. 4–6, Lampiran Gambar 2–10.
 
 > Assalamualaikum. Kami kelompok MotoCare akan memaparkan hasil Phase 4, Quality Engineering dan Release Candidate. MotoCare adalah aplikasi Android untuk pemilik motor matic: memantau kondisi komponen, mencatat KM dan servis, memberi pengingat, membuat laporan PDF, dan chat dengan MotoAI.
 >
@@ -42,7 +42,7 @@ Tanda **[TUNJUK]** artinya arahkan kursor atau sorot baris itu di VS Code sambil
 > Lalu kami buka setiap halaman di HP. **[Tunjukkan HP: buka Beranda → Perbarui KM → Catat → Laporan → Chat AI → Riwayat.]**
 > Halaman Beranda dibangun oleh kelas `DashboardScreen` di [dashboard_screen.dart baris 36](../lib/features/dashboard/ui/dashboard_screen.dart#L36). Dialog Perbarui KM ada di kelas `UpdateOdometerDialog` di [update_odometer_dialog.dart baris 18](../lib/features/odometer/ui/update_odometer_dialog.dart#L18).
 >
-> Hasilnya, ketujuh halaman tampil dengan benar memakai data asli. Contohnya, KM 180.000 dan perkiraan 30 km per hari di Beranda sesuai data. Screenshot-nya ada di Lampiran Gambar 10 sampai 18.
+> Hasilnya, ketujuh halaman tampil dengan benar memakai data asli. Contohnya, KM 180.000 dan perkiraan 30 km per hari di Beranda sesuai data. Screenshot-nya ada di Lampiran Gambar 2 sampai 10.
 
 **Jika ditanya "kenapa tidak daftar akun baru di HP?"**
 → "Supaya data akun pengujian tidak berubah, Pak/Bu. Alur daftar sampai setup motor sudah diuji otomatis di [test/features/vehicles/vehicle_usage_form_test.dart baris 153](../test/features/vehicles/vehicle_usage_form_test.dart#L153), dan hasilnya lulus."
@@ -51,7 +51,7 @@ Tanda **[TUNJUK]** artinya arahkan kursor atau sorot baris itu di VS Code sambil
 
 ## 2. Pandu (UI/UX): Aksesibilitas
 
-**Demo:** klik `2_pandu_uiux.bat`. Test widget berjalan, lalu teks di HP membesar dan kembali normal. Laporan: hal. 9–10.
+**Demo:** klik `2_pandu_uiux.bat`. Test widget berjalan, lalu teks di HP membesar dan kembali normal. Laporan: hal. 12–14, Lampiran Gambar 20–21.
 
 > Saya membahas aksesibilitas, yaitu apakah aplikasi nyaman dipakai semua orang. Ada tiga hal yang kami periksa.
 >
@@ -63,13 +63,17 @@ Tanda **[TUNJUK]** artinya arahkan kursor atau sorot baris itu di VS Code sambil
 >
 > **Ketiga, ukuran teks.** **[Tekan tombol di jendela .bat: teks HP jadi 130%. Tunjukkan HP ke dosen, lalu kembalikan ke 100%.]**
 >
-> Yang belum kami uji secara lengkap: kontras warna dan TalkBack untuk tunanetra. Karena itu statusnya di laporan kami tulis "Sebagian", dan masuk tindak lanjut nomor 4.
+> Saat teks 130%, aplikasi tetap jalan, tapi ada judul yang terpotong, misalnya "Tambah Motor" di Beranda. Ini kami catat sebagai temuan.
+>
+> **Keempat, kontras warna.** Kami hitung dari warna di [lib/shared/theme/app_colors.dart](../lib/shared/theme/app_colors.dart) dengan rumus WCAG. Semua pasangan teks dan latar di atas batas 4,5:1; teks utama bahkan 16,29:1.
+>
+> **Kelima, TalkBack untuk tunanetra.** TalkBack kami nyalakan di HP, lalu kami baca label setiap layar, yaitu teks yang diucapkan TalkBack. Beranda, Laporan, Chat AI, dan Riwayat semua elemennya berlabel. Temuannya ada dua. Pertama, 3 kotak centang komponen di form Catat Servis hanya dibaca "kotak centang" tanpa nama komponennya. Kedua, tombol pensil Ubah Data Motor hanya 40 dp, di bawah batas 48 dp. Keduanya masuk tindak lanjut nomor 3.
 
 ---
 
 ## 3. Jack (Frontend): Automated Testing dan Kualitas Kode
 
-**Demo:** klik `3_jack_frontend.bat`. `flutter analyze` lalu `flutter test` berjalan di depan dosen, sekitar 1 menit. Laporan: hal. 11–13, Lampiran Gambar 1–2.
+**Demo:** klik `3_jack_frontend.bat`. `flutter analyze` lalu `flutter test` berjalan di depan dosen, sekitar 1 menit. Laporan: hal. 3–7, Lampiran Gambar 1 dan 11.
 
 > Saya membahas pengujian otomatis. Contohnya pada fitur update KM: KM baru tidak boleh lebih kecil dari KM terakhir.
 >
@@ -90,7 +94,7 @@ Tanda **[TUNJUK]** artinya arahkan kursor atau sorot baris itu di VS Code sambil
 
 ## 4. Pit (Frontend): Performa Tampilan
 
-**Demo:** klik `4_pit_frontend.bat`. Setelah aplikasi terbuka, tekan `v` lalu pilih tab **Performance** di DevTools. Gulir Beranda dan pindah-pindah tab di HP, maka grafik frame bergerak. Laporan: hal. 5–6, Lampiran Gambar 19–21.
+**Demo:** klik `4_pit_frontend.bat`. Setelah aplikasi terbuka, tekan `v` lalu pilih tab **Performance** di DevTools. Gulir Beranda dan pindah-pindah tab di HP, maka grafik frame bergerak. Laporan: hal. 8–9, Lampiran Gambar 12–14.
 
 > Saya membahas performa rendering, yaitu seberapa cepat layar digambar.
 >
@@ -100,8 +104,8 @@ Tanda **[TUNJUK]** artinya arahkan kursor atau sorot baris itu di VS Code sambil
 >
 > Fase UI, yaitu build, layout, dan paint, sangat cepat: rata-rata 0,84 ms. Fase raster, yaitu menggambar ke layar, rata-rata 2,21 ms.
 >
-> Temuannya: **32 frame (1,9%) raster-nya lewat 16,7 ms**, paling lama 37,7 ms. Gambar 19 menunjukkan semuanya muncul **saat pindah tab**. Saat menggulir tetap lancar.
-> Perpindahan tab diatur di **[TUNJUK]** [dashboard_screen.dart baris 368](../lib/features/dashboard/ui/dashboard_screen.dart#L368), `bottomNavigationBar`. Jadi bagian inilah yang akan kami optimasi, sesuai tindak lanjut nomor 1.
+> Temuannya: **32 frame (1,9%) raster-nya lewat 16,7 ms**, paling lama 37,7 ms. Gambar 12 menunjukkan semuanya muncul **saat pindah tab**. Saat menggulir tetap lancar.
+> Perpindahan tab diatur di **[TUNJUK]** [dashboard_screen.dart baris 368](../lib/features/dashboard/ui/dashboard_screen.dart#L368), `bottomNavigationBar`. Jadi bagian inilah yang akan kami optimasi, sesuai tindak lanjut nomor 3.
 >
 > Kami juga mengukur waktu buka aplikasi dengan `flutter run --profile --trace-startup`: frame pertama siap dalam **380 ms**.
 
@@ -112,7 +116,7 @@ Tanda **[TUNJUK]** artinya arahkan kursor atau sorot baris itu di VS Code sambil
 
 ## 5. Abdul (Backend): Network, Groq, dan Release Build
 
-**Demo:** klik `5_abdul_backend.bat`. Release build akan gagal, dan itu memang disengaja. Uji Groq ikut berjalan kalau kuncinya sudah di-set. Laporan: hal. 8 dan 13, Lampiran Gambar 3.
+**Demo:** klik `5_abdul_backend.bat`. Kalau `android/key.properties` ada, APK dan AAB rilis dibangun lalu tanda tangannya dicek (sekitar 1–7 menit). Kalau tidak ada, build sengaja gagal. Laporan: hal. 11 dan 16–18, Lampiran Gambar 23–24.
 
 > Saya membahas jaringan, chat MotoAI, dan build rilis.
 >
@@ -127,12 +131,15 @@ Tanda **[TUNJUK]** artinya arahkan kursor atau sorot baris itu di VS Code sambil
 >
 > Saat jaringan direkam dengan DevTools, permintaan dari sisi Dart tercatat 0. Ini bukan error: Firebase berjalan lewat SDK native Android, jadi tidak muncul di tab Network.
 >
-> **[Tunjuk terminal]** Untuk build rilis, kami menjalankan `flutter build apk --release`, dan hasilnya gagal dengan pesan bahwa `key.properties` tidak ditemukan. Ini disengaja.
-> **[TUNJUK]** [android/app/build.gradle.kts baris 63](../android/app/build.gradle.kts#L63): kalau keystore tidak ada, build rilis dihentikan supaya APK tidak ditandatangani dengan kunci debug. Langkah berikutnya adalah membuat keystore lalu signed APK/AAB.
+> **[TUNJUK]** [android/app/build.gradle.kts baris 63](../android/app/build.gradle.kts#L63): kalau keystore tidak ada, build rilis dihentikan supaya APK tidak ditandatangani dengan kunci debug. Percobaan pertama kami memang gagal karena ini.
+> Lalu kami membuat keystore rilis dengan `keytool`. Kata sandinya ada di `android/key.properties`, dan file itu diabaikan git, jadi tidak masuk GitHub.
+> **[Tunjuk terminal]** Hasilnya `app-release.apk` 60,4 MB dan `app-release.aab` 59,5 MB. `apksigner verify` menyatakan **Verifies** dengan skema tanda tangan v2. Versinya 1.0.0 build 1, target Android API 36.
+> **[TUNJUK]** [android/app/src/main/AndroidManifest.xml baris 11](../android/app/src/main/AndroidManifest.xml#L11): `allowBackup="false"`. Ini perbaikan temuan keamanan, supaya data aplikasi tidak ikut dicadangkan.
+> APK rilis sudah kami pasang di HP dan berjalan; di HP flag-nya tidak lagi DEBUGGABLE maupun ALLOW_BACKUP. Catatan rilisnya ada di [docs/RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 **Kalau uji Groq sudah jalan:** "Ini hasil k6 ke Groq: status 200 dan model `openai/gpt-oss-120b` tersedia."
 
-**Kalau belum:** "Chat MotoAI belum kami uji karena kunci API belum diisi, dan ini ada di tindak lanjut nomor 2."
+**Kalau belum:** "Chat MotoAI belum kami uji karena kunci API belum diisi, dan ini ada di tindak lanjut nomor 1."
 
 **Jika ditanya "kenapa tidak load test Groq?"**
 → "Groq milik pihak lain dan punya batas pemakaian per kunci. Uji beban ke sana tidak menggambarkan server kami dan bisa menghabiskan kuota."
@@ -141,7 +148,7 @@ Tanda **[TUNJUK]** artinya arahkan kursor atau sorot baris itu di VS Code sambil
 
 ## 6. Akbar (Database): Security Rules, Load Testing, dan Penutup
 
-**Demo:** klik `6_akbar_database.bat`. Jendela "Firebase Emulator" terbuka sendiri (jangan ditutup), lalu uji keamanan berjalan. Tekan tombol apa saja, lalu ketik `10` untuk load test 10 pengguna virtual. Laporan: hal. 6–7 dan 9–10, Lampiran Gambar 4–9.
+**Demo:** klik `6_akbar_database.bat`. Jendela "Firebase Emulator" terbuka sendiri (jangan ditutup), lalu uji keamanan berjalan. Tekan tombol apa saja, lalu ketik `10` untuk load test 10 pengguna virtual. Laporan: hal. 9–11 dan 14–16, Lampiran Gambar 15–19 dan 22.
 
 > Saya membahas database. Data kami ada di Cloud Firestore, dan aturan aksesnya ditulis di file `firestore.rules`.
 >
@@ -160,9 +167,9 @@ Tanda **[TUNJUK]** artinya arahkan kursor atau sorot baris itu di VS Code sambil
 > Di laporan kami menguji 1, 5, 10, 50, dan 100 pengguna. Semua mendapat status 200 dengan **checks lulus 100%**. Rata-rata respons 7 sampai 11 ms, dan P95 pada 100 pengguna adalah 15,78 ms.
 > Kami memakai emulator karena Firebase paket gratis punya kuota harian, jadi angka ini belum termasuk waktu internet.
 >
-> Temuan yang masih harus diperbaiki adalah `allowBackup` di Android yang masih aktif.
+> Temuan `allowBackup` sudah kami perbaiki sebelum build rilis.
 >
-> **Kesimpulan:** MotoCare lulus 214 test otomatis, kodenya bersih dari analyzer, data aman antar akun, dan semua halaman tampil di HP. Yang masih perlu dikerjakan: optimasi frame saat pindah tab, uji aksesibilitas lengkap, uji chat MotoAI, `allowBackup`, dan signed release build. Sekian dari kami, terima kasih.
+> **Kesimpulan:** MotoCare lulus 214 test otomatis, kodenya bersih dari analyzer, data aman antar akun, dan semua halaman tampil di HP. RC1 sudah ditandatangani dan terpasang di HP. Yang masih perlu dikerjakan: optimasi frame saat pindah tab, label TalkBack di form servis, ukuran tombol pensil, dan uji chat MotoAI. Sekian dari kami, terima kasih.
 
 **Jika ditanya "kenapa tidak tes ke Firebase asli?"**
 → "Paket Spark gratis punya kuota harian. Load test 100 pengguna bisa menghabiskannya dan mengganggu data asli. Emulator memakai file rules yang sama persis."
