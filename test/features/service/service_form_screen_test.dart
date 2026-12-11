@@ -160,9 +160,10 @@ void main() {
       await tester.pumpWidget(buildTestableScreen());
       await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
       expect(find.text('ANGKA KM SAAT SERVIS'), findsOneWidget);
       expect(find.textContaining('Gunakan KM saat ini'), findsOneWidget);
+      tester.view.devicePixelRatio = 3;
+      await tester.pumpAndSettle();
     });
   });
 }

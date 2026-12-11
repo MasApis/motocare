@@ -11,17 +11,21 @@ class ComponentContextSummary {
   });
 
   final String type;
-  final int remainingKm;
-  final int healthPercent;
+  final int? remainingKm;
+  final int? healthPercent;
   final String statusLabel;
 
   /// Membuat ringkasan dari data kilometer komponen
   factory ComponentContextSummary.fromKm({
     required String type,
     required int intervalKm,
-    required int lastServiceKm,
+    required int? lastServiceKm,
     required int currentKm,
   }) {
+    if (lastServiceKm == null) {
+      return ComponentContextSummary(type: type, remainingKm: null, healthPercent: null,
+        statusLabel: 'Riwayat awal belum diketahui');
+    }
     final health = calculateComponentHealth(
       intervalKm: intervalKm,
       lastServiceKm: lastServiceKm,
@@ -83,6 +87,10 @@ class ChatPromptBuilder {
     final compSummaryBuffer = StringBuffer();
     for (final c in components) {
       final label = ComponentType.getLabel(c.type);
+      if (c.remainingKm == null) {
+        compSummaryBuffer.writeln('- $label: ${c.statusLabel}.');
+        continue;
+      }
       compSummaryBuffer.writeln(
         '- $label: sisa ${c.remainingKm} km (${c.healthPercent}%, status: ${c.statusLabel})',
       );

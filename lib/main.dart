@@ -26,9 +26,8 @@ void main() async {
   // gagal dan tanggal jatuh ke format Inggris (mis. "5 May 2025").
   await initializeDateFormatting('id_ID', null);
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  //mengambil blok 'android'
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   try {
     await FirebaseAppCheck.instance.activate(
@@ -49,11 +48,7 @@ void main() async {
     debugPrint('Inisialisasi NotificationService dilewati/gagal: $e');
   }
 
-  runApp(
-    const ProviderScope(
-      child: MotoCareApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: MotoCareApp()));
 }
 
 class MotoCareApp extends ConsumerWidget {
@@ -94,7 +89,7 @@ class MotoCareApp extends ConsumerWidget {
         GoRoute(
           path: '/',
           builder: (BuildContext context, GoRouterState state) =>
-              const DashboardScreen(),
+              const _AccountHome(),
         ),
         GoRoute(
           path: '/login',
@@ -141,6 +136,41 @@ class MotoCareApp extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+class _AccountHome extends ConsumerWidget {
+  const _AccountHome();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authStateProvider).asData?.value;
+    if (user == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    final setup = firstMotorSetupProvider(user);
+    return ref
+        .watch(setup)
+        .when(
+          data: (pending) => pending
+              ? VehicleFormScreen(
+                  key: ValueKey(user.uid),
+                  firstMotorUid: user.uid,
+                )
+              : const DashboardScreen(),
+          loading: () =>
+              const Scaffold(body: Center(child: CircularProgressIndicator())),
+          error: (_, _) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => ref.invalidate(setup),
+                child: const Text(
+                  'Persiapan akun belum bisa dimuat. Coba lagi',
+                ),
+              ),
+            ),
+          ),
+        );
   }
 }
 

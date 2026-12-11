@@ -53,6 +53,15 @@ void main() {
   });
 
   group('VehicleComponent Model', () {
+    test('membedakan belum tahu dari nol, serta mempertahankan data lama dan catatan servis', () {
+      VehicleComponent read(Map<String, Object?> data) => VehicleComponent.fromMap('engine_oil', data);
+      expect(read({'baselineKm': null, 'recordedServiceKm': null}).lastServiceKm, isNull);
+      expect(read({'baselineKm': 0, 'recordedServiceKm': null}).lastServiceKm, 0);
+      expect(read({'lastServiceKm': 4200}).baselineKm, 4200);
+      expect(read({'baselineKm': 3000, 'lastServiceKm': 4200}).lastServiceKm, 4200);
+      expect(read({'baselineKm': null, 'recordedServiceKm': 8000}).lastServiceKm, 8000);
+      expect(read({'baselineKm': 3100, 'lastServiceKm': 8000, 'recordedServiceKm': null}).lastServiceKm, 3100);
+    });
     test('memberikan label ramah, interval default, dan baselineKm', () {
       const comp = VehicleComponent(
         type: ComponentType.engineOil,

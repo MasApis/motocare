@@ -40,7 +40,9 @@ int calculateDaysToRedZone({
     return 0;
   }
 
-  final effectiveAvg = dailyAverageKm > 0 ? dailyAverageKm : kDefaultDailyAverageKm;
+  final effectiveAvg = dailyAverageKm > 0
+      ? dailyAverageKm
+      : kDefaultDailyAverageKm;
   // Gunakan ceil agar estimasi hari tidak jatuh sebelum komponen benar-benar mencapai batas
   return (kmToRed / effectiveAvg).ceil();
 }
@@ -71,4 +73,27 @@ DateTime calculateRedZoneDate({
   }
 
   return baseDate.add(Duration(days: days));
+}
+
+/// Tanggal perkiraan berikutnya hanya tersedia jika motor berjalan dan masih ada jarak ke batas.
+DateTime? upcomingRedZoneDate({
+  required int intervalKm,
+  required int currentKm,
+  required int lastServiceKm,
+  required double dailyAverageKm,
+  DateTime? referenceDate,
+}) {
+  final remainingKm = calculateKmToRedZone(
+    intervalKm: intervalKm,
+    currentKm: currentKm,
+    lastServiceKm: lastServiceKm,
+  );
+  if (dailyAverageKm <= 0 || remainingKm <= 0) return null;
+  return calculateRedZoneDate(
+    intervalKm: intervalKm,
+    currentKm: currentKm,
+    lastServiceKm: lastServiceKm,
+    dailyAverageKm: dailyAverageKm,
+    referenceDate: referenceDate,
+  );
 }

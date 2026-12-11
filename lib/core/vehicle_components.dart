@@ -59,8 +59,8 @@ class DefaultComponentData {
 
   final String type;
   final int intervalKm;
-  final int lastServiceKm;
-  final int baselineKm;
+  final int? lastServiceKm;
+  final int? baselineKm;
 
   String get label => ComponentType.getLabel(type);
 
@@ -70,35 +70,24 @@ class DefaultComponentData {
       'intervalKm': intervalKm,
       'lastServiceKm': lastServiceKm,
       'baselineKm': baselineKm,
+      'recordedServiceKm': null,
     };
   }
 }
 
 /// Membuat tiga komponen default (oli mesin, oli gardan, V-belt)
-/// dengan lastServiceKm = currentKm dan baselineKm = currentKm
-/// sesuai aturan docs/SPEC.md bagian 2.1.
-List<DefaultComponentData> createDefaultComponents(int currentKm) {
-  final safeKm = currentKm < 0 ? 0 : currentKm;
-  return [
-    DefaultComponentData(
-      type: ComponentType.engineOil,
-      intervalKm: DefaultIntervals.engineOil,
-      lastServiceKm: safeKm,
-      baselineKm: safeKm,
-    ),
-    DefaultComponentData(
-      type: ComponentType.gearOil,
-      intervalKm: DefaultIntervals.gearOil,
-      lastServiceKm: safeKm,
-      baselineKm: safeKm,
-    ),
-    DefaultComponentData(
-      type: ComponentType.vBelt,
-      intervalKm: DefaultIntervals.vBelt,
-      lastServiceKm: safeKm,
-      baselineKm: safeKm,
-    ),
-  ];
+/// KM awal yang kosong berarti riwayat penggantian belum diketahui.
+List<DefaultComponentData> createDefaultComponents(int currentKm, {
+  Map<String, int?> initialServiceKms = const {},
+}) {
+  return ComponentType.values.map((type) {
+    final km = initialServiceKms[type];
+    if (km != null && (km < 0 || km > currentKm)) {
+      throw ArgumentError('KM penggantian harus antara 0 dan KM total motor.');
+    }
+    return DefaultComponentData(type: type, intervalKm: DefaultIntervals.forType(type),
+      lastServiceKm: km, baselineKm: km);
+  }).toList();
 }
 
 /// Preset motor matic populer di Indonesia untuk memudahkan pengguna memilih

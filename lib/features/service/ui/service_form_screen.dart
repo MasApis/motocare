@@ -459,23 +459,12 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'KM motor saat ini: ${ServiceCalculator.formatKm(activeVehicle.currentKm)} km',
+                            style: AppTypography.labelCaps(color: AppColors.primary),
+                          ),
                         ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: 4,
-                      ),
-                      decoration: const BoxDecoration(
-                        color: AppColors.surfaceContainerHighest,
-                        borderRadius: AppShapes.roundedFull,
-                      ),
-                      child: Text(
-                        'KM motor saat ini: ${ServiceCalculator.formatKm(activeVehicle.currentKm)} km',
-                        style: AppTypography.labelCaps(
-                          color: AppColors.primary,
-                        ).copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
                   ],

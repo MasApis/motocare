@@ -310,7 +310,7 @@ Detail tambahan ada di [`docs/FIRESTORE_RULES_SETUP.md`](docs/FIRESTORE_RULES_SE
 1. **Satu fitur per PR.** Jangan campur perbaikan bug dengan fitur baru. PR kecil lebih cepat ditinjau.
 2. **Jangan menambah fitur di luar `docs/SPEC.md`.** Kalau punya ide, buka *issue* dulu. Ini bukan untuk membatasi — tapi supaya aplikasi tetap fokus pada satu masalah.
 3. **`flutter analyze` harus bersih.** Nol peringatan, bukan "hanya satu-dua".
-4. **`flutter test` harus lulus semua** (201 test saat dokumen ini ditulis).
+4. **`flutter test` harus lulus semua** (214 test saat dokumen ini ditulis).
 5. **Tulis test** untuk logika baru di `lib/core/`, dan untuk perilaku widget yang penting.
 6. **Ubah dulu, jalankan, baru lanjut.** Langkah kecil lebih mudah diperbaiki daripada satu perubahan besar.
 
@@ -322,6 +322,42 @@ flutter test
 ```
 
 Tempel hasil aslinya di deskripsi PR. Kalau ada yang gagal, katakan gagal.
+
+### 6b. Branch per anggota dan merge otomatis
+
+Setiap anggota bekerja di branch sendiri. Jangan push langsung ke `main`.
+
+| Anggota | Peran | Branch |
+|---|---|---|
+| Fajri | UI/UX | `dev/fajri` |
+| Pandu | UI/UX | `dev/pandu` |
+| Jack | Frontend | `dev/jaki` |
+| Pit | Frontend | `dev/pit` |
+| Abdul | Backend | `dev/abdul` |
+| Akbar | Database | `dev/akbar` |
+
+Membuat branch sendiri (sekali saja):
+
+```bash
+git switch main
+git pull
+git switch -c dev/nama_kamu
+git push -u origin dev/nama_kamu
+```
+
+Setiap kali kamu push ke branch `dev/...`, workflow [.github/workflows/auto-merge-dev.yml](.github/workflows/auto-merge-dev.yml) akan:
+
+1. Membuat **Pull Request ke `main`** secara otomatis. Notifikasinya muncul di GitHub.
+2. Menjalankan `flutter analyze` dan `flutter test`.
+3. Jika keduanya lulus, PR **di-merge otomatis** ke `main`. Jika gagal atau bentrok (*conflict*), PR tetap terbuka. Perbaiki di branch-mu, lalu push lagi.
+
+Sebelum mulai kerja setiap hari, ambil perubahan teman dari `main` supaya tidak bentrok:
+
+```bash
+git pull origin main
+```
+
+Syarat sekali pasang (dilakukan pemilik repo): **Settings → Actions → General → Workflow permissions** pilih *Read and write permissions* dan centang *Allow GitHub Actions to create and approve pull requests*.
 
 ---
 

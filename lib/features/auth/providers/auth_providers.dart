@@ -13,3 +13,7 @@ final authRepositoryProvider = Provider<AuthRepository>(
 final authStateProvider = StreamProvider<User?>(
   (ref) => ref.watch(authRepositoryProvider).authStateChanges(),
 );
+
+final firstMotorSetupProvider = StreamProvider.autoDispose.family<bool, User>(
+  (ref, user) => ref.watch(authRepositoryProvider).watchFirstMotorSetup(user),
+);
