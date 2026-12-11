@@ -1,0 +1,2 @@
+*.log
+k6/firestore.rules

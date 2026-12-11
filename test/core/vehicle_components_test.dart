@@ -24,21 +24,23 @@ void main() {
       expect(vBelt.intervalKm, 20000);
     });
 
-    test('lastServiceKm dan baselineKm sama dengan currentKm saat motor dibuat (mulai 100%)', () {
+    test('riwayat kosong tetap belum diketahui saat motor dibuat', () {
       const currentKm = 14280;
       final components = createDefaultComponents(currentKm);
 
       for (final component in components) {
-        expect(component.lastServiceKm, currentKm);
-        expect(component.baselineKm, currentKm);
+        expect(component.lastServiceKm, isNull);
+        expect(component.baselineKm, isNull);
       }
     });
 
-    test('menangani currentKm negatif dengan mengubah menjadi 0', () {
-      final components = createDefaultComponents(-50);
-
-      for (final component in components) {
-        expect(component.lastServiceKm, 0);
+    test('menyimpan KM penggantian per komponen dan menolak nilai di luar rentang', () {
+      final components = createDefaultComponents(11500, initialServiceKms: {'engine_oil': 10000, 'gear_oil': 0});
+      expect(components.first.lastServiceKm, 10000);
+      expect(components[1].baselineKm, 0);
+      expect(components.last.baselineKm, isNull);
+      for (final km in [-1, 11501]) {
+        expect(() => createDefaultComponents(11500, initialServiceKms: {'engine_oil': km}), throwsArgumentError);
       }
     });
   });

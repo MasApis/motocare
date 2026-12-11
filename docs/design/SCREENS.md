@@ -23,12 +23,14 @@ Layar di luar tab: `login_registrasi_motosense` (F1) dan `setup_pertama_kali_mot
 ## Dipertahankan dan dibuang per layar
 
 **`login_registrasi_motosense` (F1)**
+- Pada tab Daftar Akun, tampilkan langkah 1 dari 3 dan tombol “Daftar & lanjut ke motor”. Setelah akun dibuat, lanjutkan langsung ke setup motor pertama.
 - Pertahankan: logo, judul sambutan, tab Masuk/Daftar, kolom email dan kata sandi (ikon tampil/sembunyi), "Ingat Saya" hanya jika sesi memang memakainya, tombol utama, tautan Ketentuan/Privasi hanya jika halamannya ada.
 - Buang: nomor WhatsApp, PIN 6 digit, "Pendaftaran Instan", Google, Apple ID, "Coba Demo", semua teks OBD-II/IoT/enkripsi. "Lupa Kata Sandi" hanya jika SPEC memintanya (saat ini tidak, jadi buang).
 
 **`setup_pertama_kali_motor_motosense` (F2, tambah motor)**
-- Pertahankan: kartu bagian Merek, Model (pilihan preset matic + ketik manual), Nomor Polisi (opsional), KM speedometer saat ini; tombol simpan.
-- Buang: indikator "Langkah 1 dari 2", tahun produksi, kapasitas mesin, nama panggilan, estimasi jarak harian, baseline oli terakhir, kartu "Prediksi Pintar/MotoAI", tombol "Nanti Saja", tautan "Bantuan".
+- Pertahankan kartu Merek, Model, Nomor Polisi (opsional), KM total di panel motor, dan tombol simpan. Di kartu KM tampilkan pilihan Ojek, Harian/pribadi, atau Jarang dipakai mengikuti susunan pilihan di desain. Tambahkan isian perkiraan jarak opsional dengan satuan per hari atau per bulan.
+- Tampilkan perkembangan langkah. Kenali motormu dan Perawatan awal adalah langkah 2–3 saat mendaftar, atau 1–2 saat menambah atau mengubah motor. Tampilkan ringkasan pemakaian dan kartu riwayat awal tersendiri untuk oli mesin, oli gardan, dan V-belt dengan pilihan “Belum tahu” atau “Isi KM”. Gunakan kartu, warna, dan tipografi dari tema aplikasi.
+- Buang tahun produksi, kapasitas mesin, kartu "Prediksi Pintar/MotoAI", tombol "Nanti Saja", dan tautan "Bantuan".
 
 **`beranda_status_motor_2` (F2, F3, F4)**
 - Pertahankan: header (logo, nama motor aktif, ikon pengaturan yang membuka menu berisi Keluar), kartu motor (nama, plat, odometer, "x hari lalu", rata-rata km/hari, tombol "Update KM Hari Ini"), kartu peringatan servis terdekat (dihitung dari SPEC bagian 2.1), tiga kartu komponen dengan progress bar, persen terpakai, sisa km, badge status, bottom navigation. Tambahkan carousel geser antar motor sesuai SPEC (tidak digambar di desain).

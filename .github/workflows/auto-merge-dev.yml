@@ -1,0 +1,96 @@
+# Alur kerja tim:
+#   Setiap anggota bekerja di branch sendiri: dev/akbar, dev/jaki, dev/abdul, dev/fajri, dev/pandu, dev/pit.
+#   Setiap kali ada push ke branch dev/*:
+#     1. Pull Request ke main dibuat otomatis (muncul notifikasi di GitHub).
+#     2. flutter analyze + flutter test dijalankan.
+#     3. Jika lulus, PR otomatis di-merge ke main. Jika gagal atau bentrok (conflict), PR tetap terbuka.
+name: Auto PR dan merge dev ke main
+
+on:
+  push:
+    branches:
+      - 'dev/**'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: auto-merge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr:
+    name: Buat Pull Request ke main
+    runs-on: ubuntu-latest
+    outputs:
+      number: ${{ steps.pr.outputs.number }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Buat PR bila ada perubahan dibanding main
+        id: pr
+        run: |
+          BR="${GITHUB_REF_NAME}"
+          AHEAD=$(git rev-list --count origin/main..HEAD)
+          if [ "$AHEAD" = "0" ]; then
+            echo "Branch $BR sama dengan main, tidak ada yang perlu digabung."
+            exit 0
+          fi
+          PR=$(gh pr list --head "$BR" --base main --state open --json number -q '.[0].number')
+          if [ -z "$PR" ]; then
+            gh pr create --base main --head "$BR" \
+              --title "Gabung $BR ke main" \
+              --body "PR otomatis dari push ke \`$BR\` oleh @${GITHUB_ACTOR}. Akan di-merge otomatis jika \`flutter analyze\` dan \`flutter test\` lulus."
+            PR=$(gh pr list --head "$BR" --base main --state open --json number -q '.[0].number')
+          fi
+          echo "number=$PR" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: flutter analyze + flutter test
+    needs: pr
+    if: needs.pr.outputs.number != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: stable
+          cache: true
+
+      # lib/firebase_options.dart sengaja tidak masuk git (rahasia).
+      # Test tidak terhubung ke Firebase, jadi cukup diganti file palsu agar kode bisa dikompilasi.
+      - name: Buat firebase_options.dart palsu (khusus test)
+        run: |
+          cat > lib/firebase_options.dart <<'EOF'
+          import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+
+          class DefaultFirebaseOptions {
+            static FirebaseOptions get currentPlatform => const FirebaseOptions(
+                  apiKey: 'ci-palsu',
+                  appId: '1:000000000000:android:0000000000000000',
+                  messagingSenderId: '000000000000',
+                  projectId: 'demo-ci',
+                );
+          }
+          EOF
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  merge:
+    name: Merge otomatis ke main
+    needs: [pr, test]
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Merge PR
+        run: gh pr merge "${{ needs.pr.outputs.number }}" --repo "$GITHUB_REPOSITORY" --merge

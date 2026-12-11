@@ -61,7 +61,7 @@ class VehicleHeroCard extends ConsumerWidget {
 
     // Hitung rata-rata KM harian dari entri odometer
     final entries = logs.map((l) => l.toOdometerEntry()).toList();
-    final dailyAvg = calculateDailyAverageKm(entries);
+    final mileage = resolveDailyMileage(entries, estimatedDailyKm: vehicle.usage.estimatedDailyKm);
 
     // Ambil tanggal catatan terakhir
     final latestLogDate = logs.isNotEmpty ? logs.first.date : vehicle.createdAt;
@@ -241,10 +241,14 @@ class VehicleHeroCard extends ConsumerWidget {
                       color: AppColors.secondary,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      formatDailyAverageKm(dailyAvg),
-                      style: AppTypography.bodySm(color: AppColors.onSurface)
-                          .copyWith(fontWeight: FontWeight.w700),
+                    Flexible(
+                      child: Text(
+                        mileage.isEstimate
+                            ? 'Perkiraan awal · ${formatDailyAverageKm(mileage.km)}'
+                            : formatDailyAverageKm(mileage.km),
+                        style: AppTypography.bodySm(color: AppColors.onSurface)
+                            .copyWith(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ],
                 ),

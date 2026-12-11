@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../../../core/vehicle_components.dart';
 
 /// Model komponen motor di subkoleksi components/{type}
@@ -16,8 +17,8 @@ class VehicleComponent {
 
   final String type;
   final int intervalKm;
-  final int lastServiceKm;
-  final int baselineKm;
+  final int? lastServiceKm;
+  final int? baselineKm;
 
   /// True bila dokumen masih menunggu dikirim ke server (disimpan di HP saja).
   final bool hasPendingWrites;
@@ -41,20 +42,36 @@ class VehicleComponent {
   factory VehicleComponent.fromFirestore(
     DocumentSnapshot<Map<String, dynamic>> doc,
   ) {
-    final data = doc.data() ?? {};
-    final type = (data['type'] as String?) ?? doc.id;
-    final lastServiceKm = (data['lastServiceKm'] as num?)?.toInt() ?? 0;
-    // Fallback baselineKm ke lastServiceKm jika belum tersimpan (data lama)
-    final baselineKm = (data['baselineKm'] as num?)?.toInt() ?? lastServiceKm;
+    return VehicleComponent.fromMap(
+      doc.id,
+      doc.data() ?? {},
+      hasPendingWrites: doc.metadata.hasPendingWrites,
+    );
+  }
+
+  factory VehicleComponent.fromMap(
+    String id,
+    Map<String, Object?> data, {
+    bool hasPendingWrites = false,
+  }) {
+    final type = (data['type'] as String?) ?? id;
+    final legacyKm = (data['lastServiceKm'] as num?)?.toInt();
+    final baselineKm = data.containsKey('baselineKm')
+        ? (data['baselineKm'] as num?)?.toInt()
+        : legacyKm;
+    final recordedKm = data.containsKey('recordedServiceKm')
+        ? (data['recordedServiceKm'] as num?)?.toInt()
+        : legacyKm;
 
     return VehicleComponent(
       type: type,
-      intervalKm: (data['intervalKm'] as num?)?.toInt() ??
+      intervalKm:
+          (data['intervalKm'] as num?)?.toInt() ??
           DefaultIntervals.forType(type),
-      lastServiceKm: lastServiceKm,
+      lastServiceKm: recordedKm ?? baselineKm,
       baselineKm: baselineKm,
       lastRedNotifiedKm: (data['lastRedNotifiedKm'] as num?)?.toInt(),
-      hasPendingWrites: doc.metadata.hasPendingWrites,
+      hasPendingWrites: hasPendingWrites,
     );
   }
 

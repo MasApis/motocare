@@ -101,7 +101,7 @@ class ChatNotifier extends Notifier<ChatState> {
           return ComponentContextSummary.fromKm(
             type: type,
             intervalKm: comp?.intervalKm ?? DefaultIntervals.forType(type),
-            lastServiceKm: comp?.lastServiceKm ?? currentKm,
+            lastServiceKm: comp?.lastServiceKm,
             currentKm: currentKm,
           );
         }).toList();

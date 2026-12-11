@@ -157,6 +157,7 @@ class ServiceRepository {
         batch.set(compDoc, {
           'type': compType,
           'lastServiceKm': km,
+          'recordedServiceKm': km,
           // Reset penanda notifikasi: komponen yang baru diservis harus bisa
           // memberi peringatan lagi saat masuk zona merah berikutnya.
           'lastRedNotifiedKm': null,
@@ -230,9 +231,9 @@ class ServiceRepository {
         final compDocSnap =
             componentsSnap.docs.where((d) => d.id == compType).firstOrNull;
 
-        int baselineKm = 0;
+        int? baselineKm;
         if (compDocSnap != null && compDocSnap.data().containsKey('baselineKm')) {
-          baselineKm = (compDocSnap.data()['baselineKm'] as num?)?.toInt() ?? 0;
+          baselineKm = (compDocSnap.data()['baselineKm'] as num?)?.toInt();
         } else if (vehicleInitialKm != null) {
           baselineKm = vehicleInitialKm;
         } else {
@@ -246,14 +247,15 @@ class ServiceRepository {
         final newLastServiceKm =
             ServiceCalculator.calculateComponentLastServiceKmAfterDelete(
           componentType: compType,
-          baselineKm: baselineKm,
+          baselineKm: null,
           remainingRecords: remainingSummaries,
         );
 
         batch.set(compDoc, {
           'type': compType,
-          'lastServiceKm': newLastServiceKm,
-          'baselineKm': baselineKm,
+          'recordedServiceKm': newLastServiceKm,
+          'lastServiceKm': newLastServiceKm ?? baselineKm,
+          if (compDocSnap == null || !compDocSnap.data().containsKey('baselineKm')) 'baselineKm': baselineKm,
           // Hitung ulang setelah penghapusan, jadi penanda notifikasi ikut direset.
           'lastRedNotifiedKm': null,
         }, SetOptions(merge: true));

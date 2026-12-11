@@ -68,3 +68,11 @@ devtools_options.yaml
 
 Agents.md
 docs/*
+# File sementara Word dan salinan laporan di folder utama (versi resmi ada di docs/)
+~$*
+/Laporan_Testing_MotoCare_Fase_4.*
+# Pengecualian: laporan pengujian dan naskah presentasi boleh dilihat tim
+!docs/Laporan_Testing_MotoCare_Fase_4.docx
+!docs/Laporan_Testing_MotoCare_Fase_4.pdf
+!docs/NASKAH_PRESENTASI.docx
+!docs/NASKAH_PRESENTASI.md
