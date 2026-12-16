@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/chat_prompt_builder.dart';
 import '../../../core/vehicle_components.dart';
+import '../../auth/providers/auth_providers.dart';
 import '../../vehicles/providers/vehicle_providers.dart';
 import '../data/chat_repository.dart';
 import '../data/models/chat_message_model.dart';
@@ -48,6 +49,7 @@ class ChatState {
 class ChatNotifier extends Notifier<ChatState> {
   @override
   ChatState build() {
+    ref.watch(authStateProvider);
     return const ChatState();
   }
 
@@ -58,6 +60,7 @@ class ChatNotifier extends Notifier<ChatState> {
 
   /// Mengirim pertanyaan pengguna ke AI
   Future<void> sendMessage(String text) async {
+    if (state.isLoading) return;
     final validation = ChatPromptBuilder.validateUserMessage(text);
     if (validation != null) {
       state = state.copyWith(validationError: validation);

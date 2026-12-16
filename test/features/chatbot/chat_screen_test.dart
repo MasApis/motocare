@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:motocare/core/chat_prompt_builder.dart';
 import 'package:motocare/core/connection_checker.dart';
+import 'package:motocare/features/auth/providers/auth_providers.dart';
 import 'package:motocare/features/chatbot/data/chat_repository.dart';
 import 'package:motocare/features/chatbot/data/api_key_store.dart';
 import 'package:motocare/features/chatbot/providers/api_key_providers.dart';
@@ -19,6 +21,8 @@ class FakeChatRepository implements ChatRepository {
 
   bool shouldThrow;
   String reply;
+  int callCount = 0;
+  Completer<String>? completer;
 
   @override
   Future<String> sendMessage({
@@ -26,6 +30,10 @@ class FakeChatRepository implements ChatRepository {
     required List<({String role, String text})> history,
     required String userMessage,
   }) async {
+    callCount++;
+    if (completer != null) {
+      return completer!.future;
+    }
     if (shouldThrow) {
       throw const ChatException(
         'Koneksi internet terputus. Mohon periksa sambungan internet Anda dan coba lagi.',
@@ -69,6 +77,7 @@ void main() {
         overrides: [
           chatRepositoryProvider.overrideWithValue(fakeRepo),
           apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore('gsk_uji')),
+          authStateProvider.overrideWith((ref) => Stream.value(null)),
           connectionCheckerProvider.overrideWithValue(
             fakeChecker(online: true),
           ),
@@ -95,6 +104,7 @@ void main() {
         overrides: [
           chatRepositoryProvider.overrideWithValue(fakeRepo),
           apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore('gsk_uji')),
+          authStateProvider.overrideWith((ref) => Stream.value(null)),
           connectionCheckerProvider.overrideWithValue(
             fakeChecker(online: true),
           ),
@@ -138,6 +148,7 @@ void main() {
         overrides: [
           chatRepositoryProvider.overrideWithValue(fakeRepo),
           apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore('gsk_uji')),
+          authStateProvider.overrideWith((ref) => Stream.value(null)),
           connectionCheckerProvider.overrideWithValue(
             fakeChecker(online: true),
           ),
@@ -174,6 +185,7 @@ void main() {
         overrides: [
           chatRepositoryProvider.overrideWithValue(fakeRepo),
           apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore('gsk_uji')),
+          authStateProvider.overrideWith((ref) => Stream.value(null)),
           connectionCheckerProvider.overrideWithValue(
             fakeChecker(online: true),
           ),
@@ -216,6 +228,75 @@ void main() {
     expect(find.text('V-belt bunyi decit'), findsNothing);
   });
 
+  testWidgets('Tombol refresh nonaktif saat menunggu jawaban AI',
+      (WidgetTester tester) async {
+    final fakeRepo = FakeChatRepository()..completer = Completer<String>();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          chatRepositoryProvider.overrideWithValue(fakeRepo),
+          apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore('gsk_uji')),
+          authStateProvider.overrideWith((ref) => Stream.value(null)),
+          connectionCheckerProvider.overrideWithValue(
+            fakeChecker(online: true),
+          ),
+        ],
+        child: const MaterialApp(
+          home: ChatScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'V-belt bunyi decit');
+    await tester.pump();
+    await tester.tap(find.byTooltip('Kirim Pertanyaan'));
+    await tester.pump();
+
+    final refreshFinder = find.widgetWithIcon(IconButton, Symbols.refresh);
+    expect(tester.widget<IconButton>(refreshFinder).onPressed, isNull);
+
+    fakeRepo.completer!.complete('Jawaban selesai');
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<IconButton>(refreshFinder).onPressed, isNotNull);
+  });
+
+  testWidgets('Ketuk dua kali kartu contoh hanya mengirim satu permintaan',
+      (WidgetTester tester) async {
+    final fakeRepo = FakeChatRepository()..completer = Completer<String>();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          chatRepositoryProvider.overrideWithValue(fakeRepo),
+          apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore('gsk_uji')),
+          authStateProvider.overrideWith((ref) => Stream.value(null)),
+          connectionCheckerProvider.overrideWithValue(
+            fakeChecker(online: true),
+          ),
+        ],
+        child: const MaterialApp(
+          home: ChatScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final example = find.text(
+      'Motor bergetar atau tersendat saat mulai berjalan (sering disebut gredek).',
+    );
+    await tester.tap(example);
+    await tester.tap(example);
+    await tester.pump();
+
+    expect(fakeRepo.callCount, 1);
+
+    fakeRepo.completer!.complete('Jawaban selesai');
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('Badge berubah menjadi Internet terputus saat jaringan tidak tersedia',
       (WidgetTester tester) async {
     final fakeRepo = FakeChatRepository();
@@ -225,6 +306,7 @@ void main() {
         overrides: [
           chatRepositoryProvider.overrideWithValue(fakeRepo),
           apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore('gsk_uji')),
+          authStateProvider.overrideWith((ref) => Stream.value(null)),
           connectionCheckerProvider.overrideWithValue(
             fakeChecker(online: false),
           ),
@@ -249,6 +331,7 @@ void main() {
         overrides: [
           chatRepositoryProvider.overrideWithValue(fakeRepo),
           apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore('gsk_uji')),
+          authStateProvider.overrideWith((ref) => Stream.value(null)),
           connectionCheckerProvider.overrideWithValue(
             fakeChecker(online: true),
           ),
@@ -271,6 +354,7 @@ void main() {
         overrides: [
           chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
           apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore()),
+          authStateProvider.overrideWith((ref) => Stream.value(null)),
           connectionCheckerProvider.overrideWithValue(
             fakeChecker(online: true),
           ),
@@ -299,6 +383,7 @@ void main() {
           apiKeyStoreProvider.overrideWithValue(
             FakeApiKeyStore('gsk_sudah_diatur'),
           ),
+          authStateProvider.overrideWith((ref) => Stream.value(null)),
           connectionCheckerProvider.overrideWithValue(
             fakeChecker(online: true),
           ),

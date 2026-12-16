@@ -28,7 +28,7 @@ class GroqChatRepository implements ChatRepository {
   });
 
   final String apiKey;
-  final String modelName;
+  String modelName;
   final HttpClient? httpClient;
 
   /// Daftar model obrolan teruji dan stabil di Groq (diurutkan dari prioritas terbaik)
@@ -127,7 +127,9 @@ class GroqChatRepository implements ChatRepository {
 
       debugPrint('Groq API Error (${response.statusCode}): $responseBody');
 
-      if (response.statusCode == 404) {
+      final modelDecommissioned = response.statusCode == 400 &&
+          responseBody.contains('model_decommissioned');
+      if (response.statusCode == 404 || modelDecommissioned) {
         final availableModels = await _fetchAvailableModels(client, cleanKey);
         debugPrint('Groq Available Models: $availableModels');
 
@@ -139,6 +141,7 @@ class GroqChatRepository implements ChatRepository {
 
         if (overrideModelName == null && safeFallback.isNotEmpty) {
           debugPrint('Otomatis mencoba model fallback yang aman: $safeFallback');
+          modelName = safeFallback;
           return await sendMessage(
             systemInstruction: systemInstruction,
             history: history,

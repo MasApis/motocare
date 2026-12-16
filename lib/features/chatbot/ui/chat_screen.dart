@@ -174,9 +174,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             IconButton(
               icon: const Icon(Symbols.refresh),
               tooltip: 'Mulai Obrolan Baru',
-              onPressed: () {
-                ref.read(chatNotifierProvider.notifier).clearHistory();
-              },
+              onPressed: chatState.isLoading
+                  ? null
+                  : () {
+                      ref.read(chatNotifierProvider.notifier).clearHistory();
+                    },
             ),
         ],
       ),
