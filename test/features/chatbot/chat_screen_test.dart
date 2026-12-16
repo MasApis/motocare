@@ -6,12 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:motocare/core/chat_prompt_builder.dart';
 import 'package:motocare/core/connection_checker.dart';
-import 'package:motocare/features/chatbot/data/chat_repository.dart';
-import 'package:motocare/features/chatbot/data/api_key_store.dart';
-import 'package:motocare/features/chatbot/providers/api_key_providers.dart';
-import 'package:motocare/features/chatbot/providers/chat_providers.dart';
-import 'package:motocare/features/chatbot/providers/connection_providers.dart';
-import 'package:motocare/features/chatbot/ui/chat_screen.dart';
+import 'package:motocare/features/chatbot/repositories/chat_repository.dart';
+import 'package:motocare/features/chatbot/services/api_key_store.dart';
+import 'package:motocare/features/chatbot/viewmodels/api_key_providers.dart';
+import 'package:motocare/features/chatbot/viewmodels/chat_providers.dart';
+import 'package:motocare/features/chatbot/viewmodels/connection_providers.dart';
+import 'package:motocare/features/chatbot/views/chat_screen.dart';
 
 /// Fake ChatRepository untuk pengujian widget
 class FakeChatRepository implements ChatRepository {

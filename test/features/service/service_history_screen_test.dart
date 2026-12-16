@@ -4,11 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:motocare/core/service_calculator.dart';
 import 'package:motocare/core/vehicle_components.dart';
-import 'package:motocare/features/service/data/models/service_record_model.dart';
-import 'package:motocare/features/service/providers/service_providers.dart';
-import 'package:motocare/features/service/ui/service_history_screen.dart';
-import 'package:motocare/features/vehicles/data/models/vehicle_model.dart';
-import 'package:motocare/features/vehicles/providers/vehicle_providers.dart';
+import 'package:motocare/features/service/models/service_record_model.dart';
+import 'package:motocare/features/service/viewmodels/service_providers.dart';
+import 'package:motocare/features/service/views/service_history_screen.dart';
+import 'package:motocare/features/vehicles/models/vehicle_model.dart';
+import 'package:motocare/features/vehicles/viewmodels/vehicle_providers.dart';
 
 void main() {
   setUpAll(() async {

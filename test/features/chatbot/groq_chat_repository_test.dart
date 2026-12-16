@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:motocare/features/chatbot/data/chat_repository.dart';
+import 'package:motocare/features/chatbot/repositories/chat_repository.dart';
 
 void main() {
   group('GroqChatRepository Unit Tests', () {

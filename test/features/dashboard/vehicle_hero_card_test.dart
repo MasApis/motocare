@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motocare/core/vehicle_usage.dart';
-import 'package:motocare/features/dashboard/ui/widgets/vehicle_hero_card.dart';
-import 'package:motocare/features/odometer/data/models/odometer_log_model.dart';
-import 'package:motocare/features/odometer/providers/odometer_providers.dart';
-import 'package:motocare/features/vehicles/data/models/vehicle_model.dart';
+import 'package:motocare/features/dashboard/views/widgets/vehicle_hero_card.dart';
+import 'package:motocare/features/odometer/models/odometer_log_model.dart';
+import 'package:motocare/features/odometer/viewmodels/odometer_providers.dart';
+import 'package:motocare/features/vehicles/models/vehicle_model.dart';
 
 void main() {
   final testVehicle = Vehicle(

@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:motocare/core/vehicle_components.dart';
-import 'package:motocare/features/service/ui/service_form_screen.dart';
-import 'package:motocare/features/vehicles/data/models/vehicle_model.dart';
-import 'package:motocare/features/vehicles/providers/vehicle_providers.dart';
+import 'package:motocare/features/service/views/service_form_screen.dart';
+import 'package:motocare/features/vehicles/models/vehicle_model.dart';
+import 'package:motocare/features/vehicles/viewmodels/vehicle_providers.dart';
 
 void main() {
   setUpAll(() async {

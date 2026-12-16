@@ -2,9 +2,9 @@
 title Abdul - Backend: Network, Groq, dan release build
 cd /d "%~dp0.."
 echo === Membuka kode backend di VS Code ===
-call code -r -g lib/features/chatbot/data/chat_repository.dart:46
-call code -r -g lib/features/chatbot/data/chat_repository.dart:109
-call code -r -g lib/features/chatbot/data/api_key_store.dart:24
+call code -r -g lib/features/chatbot/repositories/chat_repository.dart:46
+call code -r -g lib/features/chatbot/repositories/chat_repository.dart:109
+call code -r -g lib/features/chatbot/services/api_key_store.dart:24
 call code -r -g lib/core/connection_checker.dart:26
 call code -r -g android/app/build.gradle.kts:63
 echo.

@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motocare/core/vehicle_components.dart';
-import 'package:motocare/features/vehicles/data/models/vehicle_component_model.dart';
-import 'package:motocare/features/vehicles/data/models/vehicle_model.dart';
+import 'package:motocare/features/vehicles/models/vehicle_component_model.dart';
+import 'package:motocare/features/vehicles/models/vehicle_model.dart';
 
 void main() {
   group('Vehicle Model', () {

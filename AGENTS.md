@@ -38,11 +38,11 @@ Flutter (Dart), Android. Riverpod, go_router, Firebase Auth + Cloud Firestore, f
 ## Struktur
 ```
 lib/core/      # fungsi murni perhitungan + konstanta (wajib punya unit test)
-lib/features/<fitur>/{data,providers,ui}
+lib/features/<fitur>/{models,services,repositories,viewmodels,views}
 lib/shared/    # tema, widget bersama
 test/
 ```
-Widget tidak memanggil Firestore langsung; selalu lewat provider dan repository.
+Pola View → ViewModel → Repository → Service (sesuai RPS). Widget (views) tidak memanggil Firestore langsung; selalu lewat viewmodel (provider Riverpod) dan repository.
 
 ## Konvensi Kode
 - Dart null-safe, hindari `dynamic`. Patuhi `flutter_lints`.

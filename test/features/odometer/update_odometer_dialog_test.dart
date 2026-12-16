@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:motocare/features/odometer/ui/update_odometer_dialog.dart';
-import 'package:motocare/features/vehicles/data/models/vehicle_model.dart';
+import 'package:motocare/features/odometer/views/update_odometer_dialog.dart';
+import 'package:motocare/features/vehicles/models/vehicle_model.dart';
 
 void main() {
   final testVehicle = Vehicle(

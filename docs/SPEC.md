@@ -101,7 +101,7 @@ Beranda menampilkan perkiraan tanggal mencapai sisa 10% pada kartu komponen yang
 ## 3. Arsitektur
 
 ```
-UI (widget) → Provider (Riverpod) → Repository → Firestore / Firebase Auth
+View (widget) → ViewModel (provider Riverpod) → Repository → Service / Firestore / Firebase Auth
                       ↓
               core/ (fungsi murni perhitungan)
 ```
@@ -111,7 +111,7 @@ motocare/
 ├── lib/
 │   ├── core/            # perhitungan, konstanta (interval, warna), util format
 │   ├── features/
-│   │   ├── auth/        # data/, providers/, ui/
+│   │   ├── auth/        # models/, services/, repositories/, viewmodels/, views/
 │   │   ├── vehicles/
 │   │   ├── dashboard/
 │   │   ├── odometer/
@@ -126,7 +126,14 @@ motocare/
 └── AGENTS.md
 ```
 
-Aturan: widget tidak memanggil Firestore langsung; semua lewat provider dan repository.
+Isi tiap folder fitur:
+- `models/`: kelas data dan konversi dari/ke Firestore.
+- `services/`: akses sumber data mentah selain repository (penyimpanan aman di HP, notifikasi lokal, pembuat PDF).
+- `repositories/`: baca/tulis data fitur (Firestore, Groq API) untuk dipakai viewmodel.
+- `viewmodels/`: state dan logika layar (provider/Notifier Riverpod).
+- `views/`: layar dan widget.
+
+Aturan: view tidak memanggil Firestore langsung; semua lewat viewmodel dan repository.
 
 ---
 

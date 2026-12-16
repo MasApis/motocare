@@ -3,7 +3,7 @@ title Akbar - Database: Security rules dan load testing
 cd /d "%~dp0.."
 echo === Membuka aturan dan kode database di VS Code ===
 call code -r -g firestore.rules:6
-call code -r -g lib/features/vehicles/data/vehicle_repository.dart:41
+call code -r -g lib/features/vehicles/repositories/vehicle_repository.dart:41
 call code -r -g pengujian/k6/security.js:8
 call code -r -g pengujian/k6/load.js:10
 echo.

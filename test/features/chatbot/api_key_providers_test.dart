@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:motocare/features/chatbot/data/api_key_store.dart';
-import 'package:motocare/features/chatbot/providers/api_key_providers.dart';
+import 'package:motocare/features/chatbot/services/api_key_store.dart';
+import 'package:motocare/features/chatbot/viewmodels/api_key_providers.dart';
 
 /// Penyimpanan kunci palsu di memori.
 class FakeApiKeyStore implements ApiKeyStore {

@@ -7,17 +7,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:motocare/core/save_status.dart';
 import 'package:motocare/core/vehicle_usage.dart';
-import 'package:motocare/features/auth/data/auth_repository.dart';
-import 'package:motocare/features/auth/providers/auth_providers.dart';
-import 'package:motocare/features/dashboard/ui/dashboard_screen.dart';
-import 'package:motocare/features/vehicles/data/vehicle_setup_drafts.dart';
+import 'package:motocare/features/auth/repositories/auth_repository.dart';
+import 'package:motocare/features/auth/viewmodels/auth_providers.dart';
+import 'package:motocare/features/dashboard/views/dashboard_screen.dart';
+import 'package:motocare/features/vehicles/services/vehicle_setup_drafts.dart';
 import 'package:motocare/main.dart';
-import 'package:motocare/features/notifications/providers/notification_providers.dart';
-import 'package:motocare/features/vehicles/data/models/vehicle_component_model.dart';
-import 'package:motocare/features/vehicles/data/models/vehicle_model.dart';
-import 'package:motocare/features/vehicles/data/vehicle_repository.dart';
-import 'package:motocare/features/vehicles/providers/vehicle_providers.dart';
-import 'package:motocare/features/vehicles/ui/vehicle_form_screen.dart';
+import 'package:motocare/features/notifications/viewmodels/notification_providers.dart';
+import 'package:motocare/features/vehicles/models/vehicle_component_model.dart';
+import 'package:motocare/features/vehicles/models/vehicle_model.dart';
+import 'package:motocare/features/vehicles/repositories/vehicle_repository.dart';
+import 'package:motocare/features/vehicles/viewmodels/vehicle_providers.dart';
+import 'package:motocare/features/vehicles/views/vehicle_form_screen.dart';
 
 class _Vehicles extends Fake implements VehicleRepository {
   void Function()? onFirstSaved;

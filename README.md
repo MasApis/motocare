@@ -96,7 +96,7 @@ UI (Widgets & Pages) ──► Providers (Riverpod) ──► Repositories ─�
 motocare/
 ├── lib/
 │   ├── core/                  # Kalkulasi murni, rumus KM/hari, formula kesehatan, format IDR
-│   ├── features/              # Fitur modular (data, providers, ui)
+│   ├── features/              # Per fitur: models, services, repositories, viewmodels, views
 │   │   ├── auth/              # Login, register, auth state
 │   │   ├── chatbot/           # Konsultasi AI mekanik motor
 │   │   ├── dashboard/         # Health card komponen, hero banner, odometer
@@ -107,7 +107,7 @@ motocare/
 │   │   └── vehicles/          # Tambah, kelola, & ganti kendaraan
 │   ├── shared/                # Tema warna, tipografi, komponen bersama
 │   └── main.dart              # Entrypoint aplikasi
-├── test/                      # 201 Unit & Widget test
+├── test/                      # 214 Unit & Widget test
 ├── docs/                      # Spesifikasi & desain
 │   ├── SPEC.md                #   daftar fitur resmi (sumber kebenaran)
 │   ├── DESIGN.md              #   aturan visual (warna, font, ukuran)

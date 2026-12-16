@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:motocare/core/vehicle_components.dart';
-import 'package:motocare/features/dashboard/ui/widgets/component_health_card.dart';
+import 'package:motocare/features/dashboard/views/widgets/component_health_card.dart';
 import 'package:motocare/shared/widgets/app_progress_bar.dart';
 
 void main() {

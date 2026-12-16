@@ -7,15 +7,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
-import 'features/auth/providers/auth_providers.dart';
-import 'features/auth/ui/login_screen.dart';
-import 'features/chatbot/ui/chat_screen.dart';
-import 'features/dashboard/ui/dashboard_screen.dart';
-import 'features/notifications/data/notification_service.dart';
-import 'features/reports/ui/monthly_report_screen.dart';
-import 'features/service/ui/service_form_screen.dart';
-import 'features/service/ui/service_history_screen.dart';
-import 'features/vehicles/ui/vehicle_form_screen.dart';
+import 'features/auth/viewmodels/auth_providers.dart';
+import 'features/auth/views/login_screen.dart';
+import 'features/chatbot/views/chat_screen.dart';
+import 'features/dashboard/views/dashboard_screen.dart';
+import 'features/notifications/services/notification_service.dart';
+import 'features/reports/views/monthly_report_screen.dart';
+import 'features/service/views/service_form_screen.dart';
+import 'features/service/views/service_history_screen.dart';
+import 'features/vehicles/views/vehicle_form_screen.dart';
 import 'firebase_options.dart';
 import 'shared/theme/app_theme.dart';
 

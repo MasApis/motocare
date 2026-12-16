@@ -163,7 +163,7 @@ Fitur Chat AI butuh kunci dari [Groq Console](https://console.groq.com/keys). Ad
 | **Diisi pengguna di layar Chat AI** | APK yang dibagikan / rilis | **Tidak** |
 | `--dart-define-from-file=dart_defines.json` | Pengembangan di HP sendiri | Ya |
 
-**Cara utama (dipakai build publik):** kunci ditempel pengguna di layar Chat AI, lalu disimpan terenkripsi di perangkat lewat `flutter_secure_storage` (Android Keystore). Kode membacanya di `lib/features/chatbot/data/api_key_store.dart`. Kalau belum ada, layar Chat menampilkan ajakan *"Chat AI butuh kunci API"* — bukan error teknis.
+**Cara utama (dipakai build publik):** kunci ditempel pengguna di layar Chat AI, lalu disimpan terenkripsi di perangkat lewat `flutter_secure_storage` (Android Keystore). Kode membacanya di `lib/features/chatbot/services/api_key_store.dart`. Kalau belum ada, layar Chat menampilkan ajakan *"Chat AI butuh kunci API"* — bukan error teknis.
 
 **Cara pengembangan:** `dart_defines.json` masih didukung sebagai nilai cadangan, karena lebih cepat daripada menempel kunci tiap kali install ulang. Kunci dari flag ini dibaca lewat `String.fromEnvironment`, yang nilainya **diketahui saat kompilasi** — artinya kunci itu **ditempel ke dalam APK saat build**.
 
@@ -390,15 +390,17 @@ Kalau sebuah layar tidak ada di `docs/design/`, atau desainnya bertentangan deng
 
 ```
 lib/core/                  fungsi murni + perhitungan (wajib punya unit test)
-lib/features/<fitur>/data       repository & model
-lib/features/<fitur>/providers  provider Riverpod
-lib/features/<fitur>/ui         widget & halaman
+lib/features/<fitur>/models        kelas data (model)
+lib/features/<fitur>/services      penyimpanan HP, notifikasi, PDF
+lib/features/<fitur>/repositories  baca/tulis Firestore & API
+lib/features/<fitur>/viewmodels    state layar (provider Riverpod)
+lib/features/<fitur>/views         widget & halaman
 lib/shared/                tema dan widget bersama
 ```
 
 **Aturan yang paling sering dilanggar**
 
-- **Widget tidak boleh memanggil Firestore langsung.** Selalu lewat provider → repository.
+- **Widget tidak boleh memanggil Firestore langsung.** Selalu lewat viewmodel → repository.
 - **Rumus perhitungan hanya di `lib/core/`.** Persen, warna status, rata-rata km/hari, tanggal zona merah. Jangan disalin ke widget.
 - **Warna dan ukuran hanya di `lib/shared/`.** Jangan tulis `Color(0xFF...)` di dalam widget.
 - **Uang disimpan sebagai integer rupiah**, bukan `double`, bukan string.
