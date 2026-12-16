@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/chat_prompt_builder.dart';
 import '../../../core/vehicle_components.dart';
 import '../../auth/providers/auth_providers.dart';
+import '../../vehicles/data/models/vehicle_component_model.dart';
 import '../../vehicles/providers/vehicle_providers.dart';
 import '../data/chat_repository.dart';
 import '../data/models/chat_message_model.dart';
@@ -47,14 +48,18 @@ class ChatState {
 
 /// Notifier pengelola riwayat pesan sesi memori chatbot (F7)
 class ChatNotifier extends Notifier<ChatState> {
+  int _sessionToken = 0;
+
   @override
   ChatState build() {
+    _sessionToken++;
     ref.watch(authStateProvider);
     return const ChatState();
   }
 
   /// Membersihkan riwayat chat sesi ini
   void clearHistory() {
+    _sessionToken++;
     state = const ChatState();
   }
 
@@ -69,6 +74,7 @@ class ChatNotifier extends Notifier<ChatState> {
 
     final trimmedText = text.trim();
     final userMessageId = DateTime.now().millisecondsSinceEpoch.toString();
+    final sessionToken = _sessionToken;
 
     final userMessage = ChatMessage(
       id: userMessageId,
@@ -96,8 +102,8 @@ class ChatNotifier extends Notifier<ChatState> {
       // Dapatkan data komponen motor aktif bila ada
       List<ComponentContextSummary> componentSummaries = [];
       if (activeVehicle != null) {
-        final components =
-            ref.read(vehicleComponentsStreamProvider(activeVehicle.id)).asData?.value ?? [];
+        final components = await _loadComponents(activeVehicle.id);
+        if (sessionToken != _sessionToken) return;
 
         componentSummaries = ComponentType.values.map((type) {
           final comp = components.where((c) => c.type == type).firstOrNull;
@@ -118,12 +124,11 @@ class ChatNotifier extends Notifier<ChatState> {
         components: componentSummaries,
       );
 
-      // Siapkan riwayat obrolan dalam sesi untuk konteks Gemini (dibatasi 10 terakhir untuk hemat kuota)
-      final rawHistory = state.messages
+      // Siapkan riwayat obrolan sesi ini; pemangkasan 10 pesan dilakukan repository.
+      final history = state.messages
           .where((m) => m.id != userMessageId && m.status == ChatMessageStatus.sent)
-          .map((m) => (role: m.isUser ? 'user' : 'model', text: m.text))
+          .map((m) => (role: m.isUser ? 'user' : 'assistant', text: m.text))
           .toList();
-      final history = ChatPromptBuilder.trimHistory(rawHistory);
 
       final chatRepo = ref.read(chatRepositoryProvider);
       final responseText = await chatRepo.sendMessage(
@@ -131,6 +136,7 @@ class ChatNotifier extends Notifier<ChatState> {
         history: history,
         userMessage: trimmedText,
       );
+      if (sessionToken != _sessionToken) return;
 
       final aiMessage = ChatMessage(
         id: (DateTime.now().millisecondsSinceEpoch + 1).toString(),
@@ -145,13 +151,13 @@ class ChatNotifier extends Notifier<ChatState> {
         isLoading: false,
       );
     } on ChatException catch (e) {
+      if (sessionToken != _sessionToken) return;
       final errorMessage = ChatMessage(
         id: (DateTime.now().millisecondsSinceEpoch + 1).toString(),
         text: e.userFriendlyMessage,
         isUser: false,
         timestamp: DateTime.now(),
         status: ChatMessageStatus.error,
-        errorMessage: e.userFriendlyMessage,
       );
 
       state = state.copyWith(
@@ -159,6 +165,7 @@ class ChatNotifier extends Notifier<ChatState> {
         isLoading: false,
       );
     } catch (_) {
+      if (sessionToken != _sessionToken) return;
       final errorMessage = ChatMessage(
         id: (DateTime.now().millisecondsSinceEpoch + 1).toString(),
         text:
@@ -166,13 +173,22 @@ class ChatNotifier extends Notifier<ChatState> {
         isUser: false,
         timestamp: DateTime.now(),
         status: ChatMessageStatus.error,
-        errorMessage: 'Gagal memproses pesan.',
       );
 
       state = state.copyWith(
         messages: [...state.messages, errorMessage],
         isLoading: false,
       );
+    }
+  }
+
+  Future<List<VehicleComponent>> _loadComponents(String vehicleId) async {
+    final provider = vehicleComponentsStreamProvider(vehicleId);
+    final subscription = ref.listen(provider, (_, _) {});
+    try {
+      return await ref.read(provider.future);
+    } finally {
+      subscription.close();
     }
   }
 }

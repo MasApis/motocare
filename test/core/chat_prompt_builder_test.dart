@@ -104,10 +104,11 @@ void main() {
       expect(trimmed, equals(history));
     });
 
-    test('trimHistory hanya mengambil 10 pesan terakhir jika panjang > 10', () {
+    test('trimHistory hanya mengambil 10 pesan percakapan terakhir jika panjang > 10', () {
       final history = List.generate(20, (i) => 'Pesan $i');
       final trimmed = ChatPromptBuilder.trimHistory(history);
 
+      expect(ChatPromptBuilder.maxHistoryMessages, 10);
       expect(trimmed.length, 10);
       expect(trimmed.first, 'Pesan 10');
       expect(trimmed.last, 'Pesan 19');

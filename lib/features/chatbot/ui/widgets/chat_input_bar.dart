@@ -57,8 +57,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
 
   @override
   Widget build(BuildContext context) {
-    final isOverLimit = _charCount > ChatPromptBuilder.maxMessageLength;
-    final canSend = _charCount > 0 && !isOverLimit && !widget.isLoading;
+    final canSend = _charCount > 0 && !widget.isLoading;
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -93,7 +92,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
                 child: Text(
                   '$_charCount/${ChatPromptBuilder.maxMessageLength}',
                   style: AppTypography.labelCaps(
-                    color: isOverLimit ? AppColors.error : AppColors.onSurfaceVariant,
+                    color: AppColors.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -103,11 +102,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
               decoration: BoxDecoration(
                 color: AppColors.surfaceContainerLowest,
                 borderRadius: AppShapes.roundedDefault,
-                border: Border.all(
-                  color: isOverLimit
-                      ? AppColors.error
-                      : AppColors.outlineVariant,
-                ),
+                border: Border.all(color: AppColors.outlineVariant),
               ),
               child: Row(
                 children: [

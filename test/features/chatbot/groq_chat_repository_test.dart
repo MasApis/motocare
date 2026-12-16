@@ -146,6 +146,106 @@ void main() {
       expect(client.chatRequestBodies, hasLength(3));
       expect(client.chatRequestBodies[2], contains('"model":"openai/gpt-oss-20b"'));
     });
+
+    final statusCases = <({int status, String body, String expected})>[
+      (
+        status: 401,
+        body: '{"error":{"message":"invalid api key"}}',
+        expected: 'tidak valid',
+      ),
+      (
+        status: 429,
+        body: '{"error":{"message":"rate limit reached"}}',
+        expected: 'Batas penggunaan gratis',
+      ),
+      (
+        status: 500,
+        body: '{"error":{"message":"internal server error"}}',
+        expected: 'gangguan sementara',
+      ),
+      (
+        status: 400,
+        body: '{"error":{"message":"invalid request"}}',
+        expected: 'belum bisa membalas',
+      ),
+    ];
+
+    for (final c in statusCases) {
+      test('memetakan HTTP ${c.status} ke pesan ramah', () async {
+        final client = _ScriptedHttpClient(
+          chatResponses: [_FakeResponseData(c.status, c.body)],
+          modelResponses: const [],
+        );
+        final repo = GroqChatRepository(
+          apiKey: 'gsk_test_valid_key',
+          httpClient: client,
+        );
+
+        await expectLater(
+          repo.sendMessage(
+            systemInstruction: 'Anda adalah mekanik',
+            history: [],
+            userMessage: 'Motor saya bunyi aneh',
+          ),
+          throwsA(
+            isA<ChatException>().having(
+              (e) => e.userFriendlyMessage,
+              'userFriendlyMessage',
+              contains(c.expected),
+            ),
+          ),
+        );
+        expect(client.modelRequestCount, 0);
+      });
+    }
+
+    test('mengirim maksimal 10 pesan percakapan termasuk pesan baru', () async {
+      final client = _ScriptedHttpClient(
+        chatResponses: [
+          const _FakeResponseData(
+            200,
+            '{"choices":[{"message":{"content":"Jawaban"}}]}',
+          ),
+        ],
+        modelResponses: const [],
+      );
+      final repo = GroqChatRepository(
+        apiKey: 'gsk_test_valid_key',
+        httpClient: client,
+      );
+      final history = [
+        for (var i = 0; i < 12; i++)
+          (role: i.isEven ? 'user' : 'assistant', text: 'Pesan $i'),
+      ];
+
+      await repo.sendMessage(
+        systemInstruction: 'Anda adalah mekanik',
+        history: history,
+        userMessage: 'Pesan baru',
+      );
+
+      final body =
+          jsonDecode(client.chatRequestBodies.single) as Map<String, dynamic>;
+      final messages = body['messages'] as List<dynamic>;
+      expect(messages, hasLength(11)); // 1 system + 10 percakapan
+      final conversation = messages
+          .skip(1)
+          .cast<Map<String, dynamic>>()
+          .toList();
+      expect(
+        conversation.map((m) => m['content']).toList(),
+        [
+          for (var i = 3; i < 12; i++) 'Pesan $i',
+          'Pesan baru',
+        ],
+      );
+      expect(
+        conversation.where((m) => m['role'] == 'model'),
+        isEmpty,
+      );
+      expect(conversation.any((m) => m['role'] == 'assistant'), isTrue);
+      expect(conversation.last, {'role': 'user', 'content': 'Pesan baru'});
+    });
   });
 }
 

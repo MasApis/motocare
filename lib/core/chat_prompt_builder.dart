@@ -48,14 +48,14 @@ class ChatPromptBuilder {
   /// Batas maksimal panjang pesan dari pengguna (dalam karakter)
   static const int maxMessageLength = 300;
 
-  /// Batas maksimal riwayat pesan sebelumnya yang dikirimkan ke model sebagai konteks (hemat kuota)
+  /// Batas maksimal total pesan percakapan (riwayat + pesan baru) yang dikirimkan ke model (hemat kuota)
   static const int maxHistoryMessages = 10;
 
   /// Disclaimer wajib yang harus selalu disertakan pada jawaban diagnosa
   static const String disclaimerText =
       'Catatan: Diagnosa ini merupakan dugaan awal. Untuk kepastian dan penanganan masalah serius, silakan periksa motor Anda langsung ke bengkel terpercaya.';
 
-  /// Memotong riwayat chat agar hanya mempertahankan maksimal [maxHistoryMessages] pesan terakhir
+  /// Memotong daftar percakapan agar hanya mempertahankan maksimal [maxHistoryMessages] pesan terakhir
   static List<T> trimHistory<T>(List<T> history) {
     if (history.length <= maxHistoryMessages) {
       return history;

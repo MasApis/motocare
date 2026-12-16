@@ -222,7 +222,7 @@ Fitur dianggap **selesai** jika semua kriterianya terpenuhi, test terkait lulus,
 - Ada status mengetik/loading, pesan gagal yang ramah saat offline atau API error, dan batas panjang pesan.
 - **Kunci API diisi pengguna sendiri** dan disimpan di perangkat (Android Keystore), bukan di dalam aplikasi. Build publik dibuat tanpa kunci. Saat kunci belum diatur, layar Chat menampilkan ajakan "Atur Kunci API", bukan error teknis.
 - Berjalan 100% gratis tanpa kartu kredit: tidak ada layanan yang membutuhkan Blaze atau langganan berbayar.
-- Hemat kuota gratis: batas panjang pesan (300 karakter), hanya beberapa pesan terakhir (10 pesan) yang dikirim sebagai konteks, tombol kirim nonaktif saat menunggu jawaban.
+- Hemat kuota gratis: batas panjang pesan (300 karakter), hanya 10 pesan terakhir termasuk pesan baru yang dikirim sebagai konteks, tombol kirim nonaktif saat menunggu jawaban.
 - Saat kuota atau batas laju tercapai, tampil pesan ramah ("coba lagi nanti"), bukan error teknis.
 - Riwayat chat cukup di memori sesi (tidak disimpan permanen pada versi ini).
 

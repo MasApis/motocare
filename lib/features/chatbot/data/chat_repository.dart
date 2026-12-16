@@ -45,9 +45,9 @@ class GroqChatRepository implements ChatRepository {
   static const String _endpoint =
       'https://api.groq.com/openai/v1/chat/completions';
 
-  /// Batas tunggu permintaan; mencegah spinner berputar tanpa akhir
+  /// Batas waktu total satu permintaan; mencegah spinner berputar tanpa akhir
   /// saat Wi-Fi tersambung tetapi tidak ada internet.
-  static const Duration _requestTimeout = Duration(seconds: 20);
+  static const Duration _requestTimeout = Duration(seconds: 60);
 
   @override
   Future<String> sendMessage({
@@ -63,10 +63,14 @@ class GroqChatRepository implements ChatRepository {
       );
     }
 
-    final effectiveModel = overrideModelName ?? modelName;
+    var effectiveModel = overrideModelName ?? modelName;
 
-    // Pangkas riwayat chat agar hemat token (maksimal 10 pesan terakhir)
-    final trimmedHistory = ChatPromptBuilder.trimHistory(history);
+    // Pangkas sekali di sini; batas 10 pesan total termasuk pesan baru.
+    final conversation = <({String role, String text})>[
+      ...history,
+      (role: 'user', text: userMessage),
+    ];
+    final trimmedConversation = ChatPromptBuilder.trimHistory(conversation);
 
     // Bangun pesan format standar OpenAI / Groq
     final messages = <Map<String, String>>[
@@ -74,105 +78,112 @@ class GroqChatRepository implements ChatRepository {
         'role': 'system',
         'content': systemInstruction,
       },
-      ...trimmedHistory.map((h) => {
-            'role': h.role == 'user' ? 'user' : 'assistant',
+      ...trimmedConversation.map((h) => {
+            'role': h.role,
             'content': h.text,
           }),
-      {
-        'role': 'user',
-        'content': userMessage,
-      },
     ];
-
-    final requestBody = jsonEncode({
-      'model': effectiveModel,
-      'messages': messages,
-      'temperature': 0.2,
-      'max_tokens': 600,
-    });
 
     final client = httpClient ?? HttpClient();
     try {
-      final uri = Uri.parse(_endpoint);
-      final request = await client.postUrl(uri).timeout(_requestTimeout);
-      request.headers.set(
-        HttpHeaders.contentTypeHeader,
-        'application/json; charset=utf-8',
-      );
-      request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $cleanKey');
-      request.add(utf8.encode(requestBody));
+      return await () async {
+        var fallbackAttempted = false;
+        while (true) {
+          final requestBody = jsonEncode({
+            'model': effectiveModel,
+            'messages': messages,
+            'temperature': 0.2,
+            'max_tokens': 600,
+          });
 
-      final response = await request.close().timeout(_requestTimeout);
-      final responseBody =
-          await response.transform(utf8.decoder).join().timeout(_requestTimeout);
+          final uri = Uri.parse(_endpoint);
+          final request = await client.postUrl(uri);
+          request.headers.set(
+            HttpHeaders.contentTypeHeader,
+            'application/json; charset=utf-8',
+          );
+          request.headers.set(
+            HttpHeaders.authorizationHeader,
+            'Bearer $cleanKey',
+          );
+          request.add(utf8.encode(requestBody));
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(responseBody) as Map<String, dynamic>;
-        final choices = data['choices'] as List<dynamic>?;
-        if (choices == null || choices.isEmpty) {
-          throw const ChatException(
-            'Tidak ada respon dari asisten MotoAI. Silakan coba ajukan pertanyaan kembali.',
+          final response = await request.close();
+          final responseBody =
+              await response.transform(utf8.decoder).join();
+
+          if (response.statusCode == 200) {
+            final data = jsonDecode(responseBody) as Map<String, dynamic>;
+            final choices = data['choices'] as List<dynamic>?;
+            if (choices == null || choices.isEmpty) {
+              throw const ChatException(
+                'Tidak ada respon dari asisten MotoAI. Silakan coba ajukan pertanyaan kembali.',
+              );
+            }
+            final firstChoice = choices[0] as Map<String, dynamic>;
+            final messageObj = firstChoice['message'] as Map<String, dynamic>?;
+            final content = messageObj?['content'] as String?;
+            if (content == null || content.trim().isEmpty) {
+              throw const ChatException(
+                'Tidak ada respon dari asisten MotoAI. Silakan coba ajukan pertanyaan kembali.',
+              );
+            }
+            return content.trim();
+          }
+
+          debugPrint('Groq API Error (${response.statusCode}): $responseBody');
+
+          final modelDecommissioned = response.statusCode == 400 &&
+              responseBody.contains('model_decommissioned');
+          if (response.statusCode == 404 || modelDecommissioned) {
+            final availableModels =
+                await _fetchAvailableModels(client, cleanKey);
+            debugPrint('Groq Available Models: $availableModels');
+
+            // Cari kandidat model yang teruji dan tersedia di akun
+            final safeFallback = _preferredModels.firstWhere(
+              (m) =>
+                  availableModels.contains(m) && m != effectiveModel,
+              orElse: () => '',
+            );
+
+            if (overrideModelName == null &&
+                !fallbackAttempted &&
+                safeFallback.isNotEmpty) {
+              debugPrint(
+                'Otomatis mencoba model fallback yang aman: $safeFallback',
+              );
+              modelName = safeFallback;
+              effectiveModel = safeFallback;
+              fallbackAttempted = true;
+              continue;
+            }
+            throw ChatException(
+              'MotoAI belum bisa menggunakan layanan AI saat ini. Periksa koneksi atau coba lagi nanti.',
+            );
+          }
+
+          if (response.statusCode == 401) {
+            throw const ChatException(
+              'Kode akses AI Groq tidak valid. Periksa kembali kode yang Anda masukkan.',
+            );
+          }
+          if (response.statusCode == 429) {
+            throw const ChatException(
+              'Batas penggunaan gratis akun Groq tercapai. Coba lagi nanti atau periksa akun Groq Anda.',
+            );
+          }
+          if (response.statusCode >= 500) {
+            throw const ChatException(
+              'Layanan MotoAI sedang mengalami gangguan sementara. Silakan coba sesaat lagi.',
+            );
+          }
+
+          throw ChatException(
+            'MotoAI belum bisa membalas. Coba lagi nanti.',
           );
         }
-        final firstChoice = choices[0] as Map<String, dynamic>;
-        final messageObj = firstChoice['message'] as Map<String, dynamic>?;
-        final content = messageObj?['content'] as String?;
-        if (content == null || content.trim().isEmpty) {
-          throw const ChatException(
-            'Tidak ada respon dari asisten MotoAI. Silakan coba ajukan pertanyaan kembali.',
-          );
-        }
-        return content.trim();
-      }
-
-      debugPrint('Groq API Error (${response.statusCode}): $responseBody');
-
-      final modelDecommissioned = response.statusCode == 400 &&
-          responseBody.contains('model_decommissioned');
-      if (response.statusCode == 404 || modelDecommissioned) {
-        final availableModels = await _fetchAvailableModels(client, cleanKey);
-        debugPrint('Groq Available Models: $availableModels');
-
-        // Cari kandidat model yang teruji dan tersedia di akun
-        final safeFallback = _preferredModels.firstWhere(
-          (m) => availableModels.contains(m) && m != effectiveModel,
-          orElse: () => '',
-        );
-
-        if (overrideModelName == null && safeFallback.isNotEmpty) {
-          debugPrint('Otomatis mencoba model fallback yang aman: $safeFallback');
-          modelName = safeFallback;
-          return await sendMessage(
-            systemInstruction: systemInstruction,
-            history: history,
-            userMessage: userMessage,
-            overrideModelName: safeFallback,
-          );
-        }
-        throw ChatException(
-          'MotoAI belum bisa menggunakan layanan AI saat ini. Periksa koneksi atau coba lagi nanti.',
-        );
-      }
-
-      if (response.statusCode == 401) {
-        throw const ChatException(
-          'Kode akses AI Groq tidak valid. Periksa kembali kode yang Anda masukkan.',
-        );
-      }
-      if (response.statusCode == 429) {
-        throw const ChatException(
-          'Batas penggunaan gratis akun Groq tercapai. Coba lagi nanti atau periksa akun Groq Anda.',
-        );
-      }
-      if (response.statusCode >= 500) {
-        throw const ChatException(
-          'Layanan MotoAI sedang mengalami gangguan sementara. Silakan coba sesaat lagi.',
-        );
-      }
-
-      throw ChatException(
-        'MotoAI belum bisa membalas. Coba lagi nanti.',
-      );
+      }().timeout(_requestTimeout);
     } on SocketException catch (e) {
       debugPrint('Groq SocketException: $e');
       throw const ChatException(
@@ -213,9 +224,9 @@ class GroqChatRepository implements ChatRepository {
   ) async {
     try {
       final uri = Uri.parse('https://api.groq.com/openai/v1/models');
-      final request = await client.getUrl(uri).timeout(_requestTimeout);
+      final request = await client.getUrl(uri);
       request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $cleanKey');
-      final response = await request.close().timeout(_requestTimeout);
+      final response = await request.close();
       final body = await response.transform(utf8.decoder).join();
       if (response.statusCode == 200) {
         final data = jsonDecode(body) as Map<String, dynamic>;
