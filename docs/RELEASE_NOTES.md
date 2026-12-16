@@ -6,7 +6,7 @@ Tanggal: 17 Desember 2026
 | Info | Nilai |
 |---|---|
 | Package | `com.hdp.motocare` |
-| versionName / versionCode | 1.1.0 / 2 |
+| versionName / versionCode | 1.1.0 / 2 (split APK: 2002 arm64-v8a, 1002 armeabi-v7a) |
 | Android minimal / target | API 24 (Android 7.0) / API 36 |
 | File rilis | `app-arm64-v8a-release.apk` (± 23 MB), `app-armeabi-v7a-release.apk` (± 21 MB), `SHA256SUMS.txt` |
 | Tanda tangan | Keystore rilis (APK Signature Scheme v2) |
