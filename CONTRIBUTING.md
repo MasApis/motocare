@@ -461,40 +461,16 @@ Rincian angka dan peringatan Play Integrity ada di [README bagian 9](README.md#9
 
 Bagian ini untuk Anda yang perlu membagikan APK ke orang lain — dosen, penguji, teman, atau publik — tanpa mengorbankan kunci pengembangan sendiri.
 
-### Cara yang dianjurkan: tanpa kunci sama sekali
+### Build untuk dibagikan
 
-Build **tanpa** `--dart-define-from-file`. APK-nya tidak berisi kunci apa pun, jadi aman dibagikan ke siapa saja. Pengguna mengisi kunci Groq miliknya sendiri di layar Chat AI (sekali saja, disimpan di HP).
-
-```bash
-flutter build apk --release --split-per-abi
-```
-
-| Keuntungan | Penjelasan |
-|---|---|
-| Kunci Anda tidak pernah keluar | Tidak ada yang bisa diambil dari APK |
-| Kuota Anda tidak terpakai | Setiap pengguna memakai kuota gratisnya sendiri |
-| Tidak perlu build ulang | APK yang sama bisa dipakai selamanya |
-| Tidak ada kunci yang perlu dicabut | Tidak ada yang bocor karena tidak ada yang disimpan |
-
-### Cara lama: menempelkan kunci demo di dalam APK
-
-Masih bisa dipakai kalau Anda ingin penguji langsung bisa mencoba Chat AI tanpa mengatur kunci. Risikonya: siapa pun yang memegang APK bisa mengambil kunci itu.
-
-Buat kunci **baru** di [console.groq.com/keys](https://console.groq.com/keys), beri nama `demo`. Jangan pakai kunci harian Anda. Simpan di salah satu nama ini (keduanya sudah di-`.gitignore`):
-
-```bash
-dart_defines.json        # paling sederhana
-dart_defines.demo.json   # kalau ingin memisahkan dari kunci harian
-```
-
-> **Jangan** menyimpan kunci di nama lain seperti `kunci.json` atau `defines.json` — nama itu **tidak** di-`.gitignore`, sehingga `git add .` bisa memasukkannya ke repo. Kalau ragu, cek dengan `git check-ignore -v namafile.json`.
-
-Build-nya:
+Build dengan URL server perantara (bukan kunci Groq). Kunci Groq tetap tersimpan sebagai secret di Cloudflare Workers (`server/`), jadi APK aman dibagikan.
 
 ```bash
 flutter build apk --release --split-per-abi \
-  --dart-define-from-file=dart_defines.demo.json
+  --dart-define-from-file=dart_defines.json
 ```
+
+Pastikan `dart_defines.json` hanya berisi `CHAT_PROXY_URL` (alamat server perantara), **bukan** kunci Groq.
 
 Hasilnya tiga file di `build/app/outputs/flutter-apk/`:
 
@@ -520,34 +496,36 @@ adb install build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 **Sebelum:**
 - Cek status App Check di **Console → App Check → APIs**. Kalau ada yang *Enforced*, APK sideload tidak akan bisa baca data.
 - **Jangan** nyalakan enforcement selama masih membagikan APK secara manual.
-- Uji chat AI sekali dengan kunci demo, dari HP yang berbeda kalau bisa.
+- Uji chat AI sekali dari HP yang berbeda kalau bisa.
 
 **Sesudah:**
-- Cabut kunci demo di [console.groq.com/keys](https://console.groq.com/keys).
-- Kalau kuota gratis Groq habis di tengah demo, **semua fitur lain tetap jalan** — hanya tab Chat AI yang menampilkan pesan batas kuota. Karena itu taruh demo Chat AI di **akhir** presentasi.
+- Kalau kuota gratis Groq habis atau batas laju server tercapai di tengah demo, **semua fitur lain tetap jalan** — hanya tab Chat AI yang menampilkan pesan batas pemakaian. Karena itu taruh demo Chat AI di **akhir** presentasi.
 
-### Yang tetap berisiko
+### Yang perlu diingat
 
-Kunci di dalam APK bisa diambil orang. Untuk demo kelas risikonya kecil, tapi **jangan** unggah APK berisi kunci ke tempat publik (GitHub Release, Google Drive terbuka, Play Store). Untuk apa pun yang publik, build tanpa kunci:
-
-```bash
-flutter build apk --release --split-per-abi
-```
-
-Aplikasi tetap jalan penuh; hanya Chat AI yang meminta konfigurasi.
+APK tidak berisi kunci Groq; kunci hanya ada di secret server perantara. Jangan pernah menempelkan kunci Groq di `dart_defines.json`, kode, atau file yang di-commit. Jika kunci Groq bocor, rotasi di [console.groq.com/keys](https://console.groq.com/keys) lalu jalankan ulang `npx wrangler secret put GROQ_API_KEY` dari folder `server/`.
 
 ### Merilis lewat GitHub Release
 
-1. Pastikan `flutter analyze` bersih dan `flutter test` lulus semua.
+1. Pastikan `flutter analyze` bersih, `flutter test` lulus semua, dan `node --test 'server/test/*.test.mjs'` lulus.
 2. Naikkan versi di `pubspec.yaml` (`version: 1.2.0+3` — angka setelah `+` harus selalu bertambah).
-3. Build tanpa kunci: `flutter build apk --release --split-per-abi`
+3. Build: `flutter build apk --release --split-per-abi --dart-define-from-file=dart_defines.json`
 4. Buat checksum supaya pengunduh bisa memverifikasi file:
    ```bash
    cd build/app/outputs/flutter-apk && sha256sum app-arm64-v8a-release.apk app-armeabi-v7a-release.apk > SHA256SUMS.txt
    ```
-5. Buat tag dan dorong: `git tag v1.2.0 && git push origin v1.2.0`
-6. Di GitHub: **Releases → Draft a new release** → pilih tag → unggah kedua APK + `SHA256SUMS.txt`
-7. Tulis di catatan rilis: cara memasang, cara mengisi kunci Groq, dan bahwa APK GitHub **tidak diperbarui otomatis**.
+5. Perbarui `docs/RELEASE_NOTES.md`.
+6. Buat tag dan dorong: `git tag v1.2.0 && git push origin v1.2.0`
+7. Buat release lewat GitHub CLI:
+   ```bash
+   gh release create v1.2.0 \
+     build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
+     build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk \
+     build/app/outputs/flutter-apk/SHA256SUMS.txt \
+     --title "MotoCare 1.2.0" --notes-file docs/RELEASE_NOTES.md --latest
+   ```
+   Tambahkan `--draft` bila ingin meninjau dulu di halaman Releases.
+8. Tulis di catatan rilis: cara memasang dan bahwa APK GitHub **tidak diperbarui otomatis**.
 
 > **Jangan** nyalakan enforcement App Check selama rilis masih lewat GitHub. APK sideload memakai Play Integrity dan akan gagal pemeriksaan begitu enforcement aktif — dashboard jadi kosong.
 

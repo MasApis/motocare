@@ -82,11 +82,11 @@ UI (Widgets & Pages) ──► Providers (Riverpod) ──► Repositories ─�
 | **State Management** | `flutter_riverpod` |
 | **Routing / Navigasi** | `go_router` |
 | **Backend & Database** | Firebase Authentication & Cloud Firestore (Offline Persistence) |
-| **AI Engine** | Groq Cloud API (`openai/gpt-oss-120b`); kunci diisi pengguna di aplikasi, disimpan dengan `flutter_secure_storage` |
+| **AI Engine** | Groq Cloud API (`openai/gpt-oss-120b`) lewat server perantara Cloudflare Workers (`server/`); kunci disimpan sebagai secret server, bukan di aplikasi |
 | **Notifikasi** | `flutter_local_notifications` + `timezone` |
 | **Laporan & Dokumen** | `pdf` + `printing` |
 | **Ikon & Font** | `google_fonts` (Plus Jakarta Sans) & `material_symbols_icons` |
-| **Pengujian** | `flutter_test` (201 Unit & Widget Tests) |
+| **Pengujian** | `flutter_test` (221 Unit & Widget Tests) + `node --test` untuk server perantara |
 
 ---
 
@@ -108,7 +108,7 @@ motocare/
 │   ├── shared/                # Tema warna, tipografi, komponen bersama
 │   └── main.dart              # Entrypoint aplikasi
 ├── server/                    # Server perantara MotoAI (Cloudflare Workers)
-├── test/                      # 201 Unit & Widget test
+├── test/                      # 221 Unit & Widget test
 ├── docs/                      # Spesifikasi & desain
 │   ├── SPEC.md                #   daftar fitur resmi (sumber kebenaran)
 │   ├── DESIGN.md              #   aturan visual (warna, font, ukuran)
@@ -363,7 +363,7 @@ Proyek ini dilengkapi dengan cakupan pengujian komprehensif pada fungsi inti (*c
 # Menjalankan analisis statis kode
 flutter analyze
 
-# Menjalankan seluruh pengujian (201 test cases)
+# Menjalankan seluruh pengujian (221 test cases)
 flutter test
 ```
 

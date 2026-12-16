@@ -65,6 +65,7 @@ dart_defines.*.json
 *.key
 
 devtools_options.yaml
+server/.wrangler/
 
 Agents.md
 docs/*
