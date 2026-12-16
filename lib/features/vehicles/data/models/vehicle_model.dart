@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../../core/vehicle_usage.dart';
 
 /// Model kendaraan sesuai docs/SPEC.md bagian 4
 class Vehicle {
@@ -9,6 +10,7 @@ class Vehicle {
     required this.model,
     this.plate,
     required this.currentKm,
+    this.usage = const VehicleUsage(),
     required this.createdAt,
     this.hasPendingWrites = false,
   });
@@ -19,6 +21,7 @@ class Vehicle {
   final String model;
   final String? plate;
   final int currentKm;
+  final VehicleUsage usage;
   final DateTime createdAt;
 
   /// True bila dokumen masih menunggu dikirim ke server (disimpan di HP saja).
@@ -38,6 +41,7 @@ class Vehicle {
       'model': model,
       if (plate != null && plate!.trim().isNotEmpty) 'plate': plate!.trim(),
       'currentKm': currentKm,
+      'usage': usage.toMap(),
       'createdAt': Timestamp.fromDate(createdAt),
     };
   }
@@ -61,6 +65,7 @@ class Vehicle {
       model: (data['model'] as String?) ?? '',
       plate: data['plate'] as String?,
       currentKm: (data['currentKm'] as num?)?.toInt() ?? 0,
+      usage: VehicleUsage.fromMap(data['usage']),
       createdAt: createdAt,
       hasPendingWrites: doc.metadata.hasPendingWrites,
     );
@@ -73,6 +78,7 @@ class Vehicle {
     String? model,
     String? plate,
     int? currentKm,
+    VehicleUsage? usage,
     DateTime? createdAt,
     bool? hasPendingWrites,
   }) {
@@ -83,6 +89,7 @@ class Vehicle {
       model: model ?? this.model,
       plate: plate ?? this.plate,
       currentKm: currentKm ?? this.currentKm,
+      usage: usage ?? this.usage,
       createdAt: createdAt ?? this.createdAt,
       hasPendingWrites: hasPendingWrites ?? this.hasPendingWrites,
     );

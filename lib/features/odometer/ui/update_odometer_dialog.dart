@@ -16,10 +16,7 @@ import '../providers/odometer_providers.dart';
 /// Modal dialog form update odometer sesuai desain beranda_status_motor_2
 /// dan docs/SPEC.md (F4).
 class UpdateOdometerDialog extends ConsumerStatefulWidget {
-  const UpdateOdometerDialog({
-    super.key,
-    required this.vehicle,
-  });
+  const UpdateOdometerDialog({super.key, required this.vehicle});
 
   final Vehicle vehicle;
 
@@ -47,7 +44,9 @@ class _UpdateOdometerDialogState extends ConsumerState<UpdateOdometerDialog> {
   void initState() {
     super.initState();
     // Default nilai awal di form adalah KM saat ini
-    _kmController = TextEditingController(text: widget.vehicle.currentKm.toString());
+    _kmController = TextEditingController(
+      text: widget.vehicle.currentKm.toString(),
+    );
     _selectedDate = DateTime.now();
   }
 
@@ -69,8 +68,7 @@ class _UpdateOdometerDialogState extends ConsumerState<UpdateOdometerDialog> {
     return buffer.toString();
   }
 
-  String _formatDate(DateTime date) =>
-      ServiceCalculator.formatFullDate(date);
+  String _formatDate(DateTime date) => ServiceCalculator.formatFullDate(date);
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
@@ -97,13 +95,18 @@ class _UpdateOdometerDialogState extends ConsumerState<UpdateOdometerDialog> {
       return;
     }
 
-    final rawKm = _kmController.text.trim().replaceAll('.', '').replaceAll(',', '');
+    final rawKm = _kmController.text
+        .trim()
+        .replaceAll('.', '')
+        .replaceAll(',', '');
     final newKm = int.parse(rawKm);
 
     setState(() => _isLoading = true);
 
     try {
-      final result = await ref.read(odometerControllerProvider).updateOdometer(
+      final result = await ref
+          .read(odometerControllerProvider)
+          .updateOdometer(
             vehicleId: widget.vehicle.id,
             km: newKm,
             date: _selectedDate,
@@ -116,9 +119,7 @@ class _UpdateOdometerDialogState extends ConsumerState<UpdateOdometerDialog> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = e is OdometerException
-            ? e.message
-            : 'Angka KM belum berhasil disimpan. Periksa koneksi internet, lalu coba lagi.';
+        _errorMessage = e is OdometerException ? e.message : 'Angka KM belum berhasil disimpan. Periksa koneksi internet, lalu coba lagi.';
       });
     }
   }
@@ -149,33 +150,33 @@ class _UpdateOdometerDialogState extends ConsumerState<UpdateOdometerDialog> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          const Icon(
-                            Symbols.speed,
-                            color: AppColors.primary,
-                            size: 26,
+                      const Icon(
+                        Symbols.speed,
+                        color: AppColors.primary,
+                        size: 26,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          'Perbarui KM motor',
+                          style: AppTypography.headlineSm().copyWith(
+                            fontWeight: FontWeight.w700,
                           ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Text(
-                            'Perbarui KM motor',
-                            style: AppTypography.headlineSm().copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         icon: const Icon(Symbols.close, size: 20),
                         tooltip: 'Tutup',
-                        onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+                        onPressed: _isLoading
+                            ? null
+                            : () => Navigator.of(context).pop(),
                       ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'Masukkan angka KM di speedometer untuk memperbarui perkiraan jadwal servis.',
+                    'Salin KM total yang terlihat di panel motor. Anda bisa mencatatnya setiap hari atau sebulan sekali.',
                     style: AppTypography.bodySm(
                       color: AppColors.onSurfaceVariant,
                     ),
@@ -184,7 +185,7 @@ class _UpdateOdometerDialogState extends ConsumerState<UpdateOdometerDialog> {
 
                   // Label Input KM
                   Text(
-                    'ANGKA KM DI SPEEDOMETER',
+                    'KM TOTAL DI PANEL MOTOR',
                     style: AppTypography.labelCaps(
                       color: AppColors.onSurfaceVariant,
                     ),
@@ -206,16 +207,17 @@ class _UpdateOdometerDialogState extends ConsumerState<UpdateOdometerDialog> {
                         color: AppColors.onSurfaceVariant,
                       ).copyWith(fontWeight: FontWeight.w700),
                       errorMaxLines: 3,
-                      errorStyle: AppTypography.bodySm(
-                        color: AppColors.error,
-                      ),
+                      errorStyle: AppTypography.bodySm(color: AppColors.error),
                       border: const OutlineInputBorder(
                         borderRadius: AppShapes.roundedDefault,
                         borderSide: BorderSide.none,
                       ),
                       focusedBorder: const OutlineInputBorder(
                         borderRadius: AppShapes.roundedDefault,
-                        borderSide: BorderSide(color: AppColors.primary, width: 2),
+                        borderSide: BorderSide(
+                          color: AppColors.primary,
+                          width: 2,
+                        ),
                       ),
                       errorBorder: const OutlineInputBorder(
                         borderRadius: AppShapes.roundedDefault,
@@ -223,7 +225,10 @@ class _UpdateOdometerDialogState extends ConsumerState<UpdateOdometerDialog> {
                       ),
                       focusedErrorBorder: const OutlineInputBorder(
                         borderRadius: AppShapes.roundedDefault,
-                        borderSide: BorderSide(color: AppColors.error, width: 2),
+                        borderSide: BorderSide(
+                          color: AppColors.error,
+                          width: 2,
+                        ),
                       ),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.md,
@@ -266,27 +271,27 @@ class _UpdateOdometerDialogState extends ConsumerState<UpdateOdometerDialog> {
                         color: AppColors.surfaceContainerLow,
                         borderRadius: AppShapes.roundedDefault,
                         border: Border.all(
-                          color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                          color: AppColors.outlineVariant.withValues(
+                            alpha: 0.6,
+                          ),
                         ),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Row(
-                            children: [
-                              const Icon(
-                                Symbols.calendar_today,
-                                size: 18,
-                                color: AppColors.primary,
+                          const Icon(
+                            Symbols.calendar_today,
+                            size: 18,
+                            color: AppColors.primary,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              _formatDate(_selectedDate),
+                              style: AppTypography.bodyMd(
+                                color: AppColors.onSurface,
                               ),
-                              const SizedBox(width: AppSpacing.sm),
-                              Text(
-                                _formatDate(_selectedDate),
-                                style: AppTypography.bodyMd(
-                                  color: AppColors.onSurface,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                           Text(
                             'Ubah',
@@ -315,10 +320,14 @@ class _UpdateOdometerDialogState extends ConsumerState<UpdateOdometerDialog> {
                     children: [
                       Expanded(
                         child: OutlinedButton(
-                          onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+                          onPressed: _isLoading
+                              ? null
+                              : () => Navigator.of(context).pop(),
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size.fromHeight(48),
-                            side: const BorderSide(color: AppColors.outlineVariant),
+                            side: const BorderSide(
+                              color: AppColors.outlineVariant,
+                            ),
                             shape: AppShapes.shapePill,
                             foregroundColor: AppColors.onSurfaceVariant,
                           ),
@@ -342,8 +351,9 @@ class _UpdateOdometerDialogState extends ConsumerState<UpdateOdometerDialog> {
                                   height: 20,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    valueColor:
-                                        AlwaysStoppedAnimation(AppColors.onPrimary),
+                                    valueColor: AlwaysStoppedAnimation(
+                                      AppColors.onPrimary,
+                                    ),
                                   ),
                                 )
                               : const Text(

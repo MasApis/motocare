@@ -24,7 +24,7 @@ void main() {
     await tester.pump();
 
     // Verifikasi pesan ramah dan penjelasan dampak tampil
-    expect(find.text('Pengingat Servis Belum Aktif'), findsOneWidget);
+    expect(find.text('Aktifkan pengingat servis'), findsOneWidget);
     expect(
       find.textContaining('Izinkan MotoCare mengirim notifikasi'),
       findsOneWidget,
@@ -51,7 +51,7 @@ void main() {
     await tester.pump();
 
     // Verifikasi tidak ada widget peringatan yang tampil
-    expect(find.text('Pengingat Servis Belum Aktif'), findsNothing);
+    expect(find.text('Aktifkan pengingat servis'), findsNothing);
     expect(find.text('Aktifkan Notifikasi'), findsNothing);
   });
 }

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 
 import '../../../core/save_status.dart';
+import '../../../core/red_zone_calculator.dart';
 import '../../../core/vehicle_components.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_motion.dart';
@@ -20,6 +21,7 @@ import '../../vehicles/data/models/vehicle_component_model.dart';
 import '../../vehicles/data/models/vehicle_model.dart';
 import '../../vehicles/providers/vehicle_providers.dart';
 import '../../notifications/providers/notification_providers.dart';
+import '../../odometer/providers/odometer_providers.dart';
 import '../../notifications/ui/notification_permission_banner.dart';
 import '../../notifications/ui/notification_test_card.dart';
 import '../../chatbot/ui/chat_screen.dart';
@@ -589,6 +591,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       vehicleComponentsStreamProvider(activeVehicle.id),
     );
     final components = componentsAsync.asData?.value ?? [];
+    final dailyKm = ref.watch(selectedVehicleDailyAverageKmProvider);
 
     final orderedTypes = ComponentType.values; // [engine_oil, gear_oil, v_belt]
 
@@ -608,13 +611,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         Column(
           children: orderedTypes.indexed.map((entry) {
             final (i, type) = entry;
-            final comp =
-                components.where((c) => c.type == type).firstOrNull ??
+            final storedComponent = components.where((c) => c.type == type).firstOrNull;
+            final comp = storedComponent ??
                 VehicleComponent(
                   type: type,
                   intervalKm: DefaultIntervals.forType(type),
-                  lastServiceKm: activeVehicle.currentKm,
-                  baselineKm: activeVehicle.currentKm,
+                  lastServiceKm: null,
+                  baselineKm: null,
                 );
             // Kartu komponen muncul bergantian setelah kartu motor
             return AppEntrance(
@@ -625,6 +628,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 intervalKm: comp.intervalKm,
                 lastServiceKm: comp.lastServiceKm,
                 currentKm: activeVehicle.currentKm,
+                reminderDate: dailyKm == null || comp.lastServiceKm == null ? null : upcomingRedZoneDate(
+                  intervalKm: comp.intervalKm,
+                  currentKm: activeVehicle.currentKm,
+                  lastServiceKm: comp.lastServiceKm!,
+                  dailyAverageKm: dailyKm,
+                ),
                 hasPendingWrites: comp.hasPendingWrites,
                 onTap: () {
                   Navigator.of(context).push(

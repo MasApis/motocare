@@ -2,6 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:motocare/core/red_zone_calculator.dart';
 
 void main() {
+  test('tanggal perkiraan mengikuti pemakaian, berhenti saat diam atau sudah mencapai batas', () {
+    DateTime? prediction(double rate, {int km = 1000}) => upcomingRedZoneDate(
+      intervalKm: 2000, lastServiceKm: 1000, currentKm: km,
+      dailyAverageKm: rate, referenceDate: DateTime(2026, 1, 1),
+    );
+    expect(prediction(60), DateTime(2026, 1, 31));
+    expect(prediction(30), DateTime(2026, 3, 2));
+    expect(prediction(0), isNull);
+    expect(prediction(60, km: 2800), isNull);
+  });
   group('RedZoneCalculator Tests', () {
     final referenceDate = DateTime(2026, 10, 12);
 

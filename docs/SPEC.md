@@ -5,7 +5,7 @@
 | **Nama Proyek** | MotoCare |
 | **Jenis** | Aplikasi mobile Android (Flutter) |
 | **Mata kuliah** | Pemrograman Perangkat Bergerak |
-| **Versi SPEC** | 2.3 |
+| **Versi SPEC** | 2.5 |
 | **Penulis** | Abdul |
 
 Dokumen ini adalah sumber kebenaran pengembangan. Jika kode dan SPEC berbeda, SPEC dianggap benar sampai diubah secara sengaja.
@@ -75,13 +75,17 @@ Semua aturan ini ditulis sebagai **fungsi murni di `lib/core/`** dengan unit tes
 
 Label tersebut menjelaskan perkiraan jadwal penggantian berdasarkan jarak tempuh, bukan kondisi fisik atau jaminan keamanan motor.
 
-**Rata-rata KM per hari:** dari catatan 30 hari terakhir: `(km terbaru - km tertua) / selisih hari`. Dibutuhkan minimal dua catatan dengan selisih ≥ 3 hari; jika tidak, gunakan nilai awal **20 km per hari** (perkiraan).
+**Pemakaian per motor.** Saat menambah atau mengubah motor, pengguna dapat memilih Ojek, Harian/pribadi, atau Jarang dipakai. Pengguna juga dapat memasukkan perkiraan jarak dalam km bulat positif per hari atau per bulan. Kedua isian opsional. Simpan angka dan satuan aslinya. Untuk perkiraan awal, bagi jarak bulanan dengan 30. Pilihan penggunaan mendeskripsikan kebiasaan pemilik. Hanya isian jarak dan catatan KM memengaruhi perkiraan tanggal.
+
+**Rata-rata KM per hari.** Gunakan selisih KM total dibagi selisih hari dari catatan tertua dan terbaru dalam 30 hari terakhir, dengan jarak minimal 3 hari. Untuk pencatatan bulanan, bila riwayat dalam rentang itu belum cukup, gunakan juga pembacaan sebelumnya jika berjarak 28–31 hari dari pembacaan terbaru. Jika data belum mencukupi, gunakan perkiraan pemilik motor. Jika perkiraan juga kosong, gunakan 20 km/hari. Beranda menandai angka sementara sebagai “Perkiraan awal”. Mengubah perkiraan tidak mengubah KM total atau persentase komponen.
 
 **Tanggal masuk zona merah:** `hari ini + ((sisa_km - 10% × interval) / rata2_harian)` hari. Jika sudah merah, dianggap hari ini.
 
+Beranda menampilkan perkiraan tanggal mencapai sisa 10% pada kartu komponen yang masih di atas batas tersebut. Hitung kembali pengingat untuk motor yang disimpan saat profil pemakaian, KM, atau servisnya berubah. Jika pembacaan membuktikan motor menempuh 0 km per hari, tunda perkiraan tanggal dan pengingat untuk komponen yang belum merah sampai ada pemakaian lagi.
+
 **Validasi odometer:** KM baru tidak boleh lebih kecil dari KM terakhir.
 
-**Nilai awal komponen:** saat motor dibuat, `lastServiceKm` tiap komponen = KM saat ini (dianggap baru diservis), sehingga semua mulai 100%. Pengguna memperbaikinya dengan mencatat servis di F5. Nilai ini juga disimpan sebagai `baselineKm` komponen.
+**Riwayat awal komponen.** Untuk oli mesin, oli gardan, dan V-belt, simpan KM total saat terakhir diganti sebagai `baselineKm` (0 sampai KM motor saat ini). Pilihan **Belum tahu** disimpan sebagai `null`. Sampai ada nilai awal atau catatan penggantian, kartu menampilkan “Riwayat awal belum diketahui”, tanpa persen, sisa KM, tanggal perkiraan, atau pengingat. Chat AI juga menerima status tersebut. Bila ada catatan penggantian, gunakan KM dari catatan itu. Mengubah nilai awal tidak mengubah riwayat servis. Setelah catatan penggantian terakhir dihapus, gunakan lagi nilai awal, termasuk bila belum diketahui. Data motor lama mempertahankan angka yang telah tersimpan.
 
 **Aturan servis (F5), DITUNDA sampai Tahap 7b; kode F5 saat ini belum mengikutinya:**
 - Satu catatan servis = satu kunjungan ke bengkel, berisi satu atau lebih **item**.
@@ -129,9 +133,11 @@ Aturan: widget tidak memanggil Firestore langsung; semua lewat provider dan repo
 ## 4. Desain Data (Firestore)
 
 ```
-users/{uid}
-  └─ vehicles/{vehicleId}:  name, brand, model, plate (opsional), currentKm, createdAt
-       ├─ components/{type}:   type, intervalKm, lastServiceKm, baselineKm (KM saat motor dibuat),
+users/{uid}: firstMotorSetupPending (opsional; true setelah mendaftar, false saat motor pertama tersimpan)
+  └─ vehicles/{vehicleId}:  name, brand, model, plate (opsional), currentKm, createdAt, usage (opsional)
+       │  usage: { purpose?: "taxi" | "personal" | "occasional", distanceKm?: integer > 0, period?: "day" | "month" }
+       ├─ components/{type}:   type, intervalKm, lastServiceKm (kompatibilitas data lama),
+       │                       baselineKm (integer atau null), recordedServiceKm (KM dari catatan penggantian, atau null),
        │                       lastRedNotifiedKm (KM saat notifikasi zona merah terakhir tampil)
        ├─ odometerLogs/{id}:   km, date
        └─ serviceRecords/{id}: date, km, location, price (rupiah, integer; total satu kunjungan), note, items[]
@@ -153,6 +159,7 @@ Fitur dianggap **selesai** jika semua kriterianya terpenuhi, test terkait lulus,
 
 #### F1. Autentikasi
 **Kriteria selesai:**
+- Daftar memandu pengguna melalui tiga langkah: Buat akun, Kenali motormu, Perawatan awal. Masuk kembali dengan setup yang belum selesai melanjutkan form. Draf motor disimpan lokal per akun pada HP yang sama. Akun lama dan akun yang selesai setup langsung membuka Beranda.
 - Pengguna bisa daftar dan masuk dengan email + password; pesan error ramah (email dipakai, password lemah, password salah).
 - Sesi bertahan setelah aplikasi ditutup dan dibuka lagi.
 - Ada tombol Keluar.
@@ -161,6 +168,8 @@ Fitur dianggap **selesai** jika semua kriterianya terpenuhi, test terkait lulus,
 
 #### F2. Multi-Kendaraan dan Carousel
 **Kriteria selesai:**
+- Form Tambah/Ubah Motor menyediakan pilihan penggunaan dan perkiraan jarak per hari atau per bulan. Saat dibuka ulang, form menampilkan angka dan satuan asli. Motor lama dapat digunakan dan dilengkapi lewat Ubah Motor.
+- Form yang sama digunakan untuk motor pertama, tambah, dan ubah motor. Form menampilkan konversi perkiraan ke km/hari, ringkasan sebelum simpan, tombol kembali dengan isian tetap, dan pilihan KM penggantian awal atau Belum tahu untuk masing-masing komponen.
 - Pengguna bisa menambah, mengubah, menghapus motor (hapus dengan konfirmasi). Pilihan model matic tersedia sebagai preset dan bisa diketik manual.
 - Dashboard menampilkan carousel kartu yang bisa digeser kiri/kanan; berganti motor mengganti seluruh data dashboard.
 - Saat motor dibuat, tiga komponen dibuat otomatis dengan interval default.
@@ -176,6 +185,8 @@ Fitur dianggap **selesai** jika semua kriterianya terpenuhi, test terkait lulus,
 
 #### F4. Hybrid Odometer
 **Kriteria selesai:**
+- Pengguna dapat mencatat KM total harian atau bulanan. Perubahan KM total lewat Ubah Motor juga masuk riwayat. Mengubah profil saja tidak membuat catatan KM.
+- Perkiraan awal per motor dan rata-rata dari riwayat mengikuti bagian 2.1, termasuk bila dua pembacaan bulanan berjarak 31 hari. Pengingat memakai pemakaian motor yang bersangkutan.
 - Pengguna bisa memasukkan KM terbaru dengan form singkat (tanggal default hari ini).
 - Validasi: KM tidak boleh turun; input non-angka ditolak dengan pesan jelas.
 - Setelah disimpan, dashboard langsung diperbarui.

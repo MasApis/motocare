@@ -1,17 +1,26 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/save_status.dart';
+import '../../../core/vehicle_usage.dart';
+import '../../auth/providers/auth_providers.dart';
 import '../../notifications/providers/notification_providers.dart';
 import '../data/models/vehicle_component_model.dart';
 import '../data/models/vehicle_model.dart';
 import '../data/vehicle_repository.dart';
+import '../data/vehicle_setup_drafts.dart';
 
 /// Provider instance VehicleRepository
 final vehicleRepositoryProvider = Provider<VehicleRepository>((ref) {
   return VehicleRepository();
 });
 
+final vehicleSetupDraftsProvider = Provider<VehicleSetupDrafts>((ref) => VehicleSetupDrafts());
+
 /// Stream seluruh kendaraan pengguna
 final vehiclesStreamProvider = StreamProvider<List<Vehicle>>((ref) {
+  final uid = ref.watch(authStateProvider).asData?.value?.uid;
+  if (uid == null) return Stream.value([]);
   final repository = ref.watch(vehicleRepositoryProvider);
   return repository.watchVehicles();
 });
@@ -82,16 +91,24 @@ class VehicleController {
     String? name,
     String? plate,
     required int currentKm,
+    VehicleUsage usage = const VehicleUsage(),
     Map<String, int>? customIntervals,
+    Map<String, int?> initialServiceKms = const {},
+    bool firstMotor = false,
   }) async {
-    return _repository.addVehicle(
+    final result = await _repository.addVehicle(
       brand: brand,
       model: model,
       name: name,
       plate: plate,
       currentKm: currentKm,
+      usage: usage,
+      firstMotor: firstMotor,
+      initialServiceKms: initialServiceKms,
       customIntervals: customIntervals,
     );
+    unawaited(_ref.read(notificationSchedulerProvider).refreshForVehicle(result.value));
+    return result;
   }
 
   Future<SaveStatus> updateVehicle({
@@ -101,28 +118,22 @@ class VehicleController {
     String? name,
     String? plate,
     int? currentKm,
+    VehicleUsage? usage,
     Map<String, int>? customIntervals,
+    Map<String, int?> initialServiceKms = const {},
   }) async {
-    var status = await _repository.updateVehicle(
+    final status = await _repository.updateVehicle(
       vehicleId: vehicleId,
       brand: brand,
       model: model,
       name: name,
       plate: plate,
       currentKm: currentKm,
+      usage: usage,
+      initialServiceKms: initialServiceKms,
+      customIntervals: customIntervals,
     );
-
-    if (customIntervals != null) {
-      for (final entry in customIntervals.entries) {
-        final intervalStatus = await _repository.updateComponentInterval(
-          vehicleId: vehicleId,
-          componentType: entry.key,
-          intervalKm: entry.value,
-        );
-        if (intervalStatus == SaveStatus.queued) status = SaveStatus.queued;
-      }
-    }
-
+    unawaited(_ref.read(notificationSchedulerProvider).refreshForVehicle(vehicleId));
     return status;
   }
 

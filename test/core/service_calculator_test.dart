@@ -96,6 +96,11 @@ void main() {
   });
 
   group('ServiceCalculator - calculateComponentLastServiceKmAfterDelete (Aturan Hapus Servis)', () {
+    test('kembali ke Belum tahu jika penggantian terakhir dihapus dan tanpa KM awal', () {
+      expect(ServiceCalculator.calculateComponentLastServiceKmAfterDelete(
+        componentType: ComponentType.engineOil, baselineKm: null, remainingRecords: [],
+      ), isNull);
+    });
     test('Kembali ke servis diganti sebelumnya dengan KM tertinggi saat catatan terbaru dihapus', () {
       const baselineKm = 10000;
 

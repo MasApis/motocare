@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 
 import '../../../../core/component_health.dart';
+import '../../../../core/service_calculator.dart';
 import '../../../../core/vehicle_components.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_shapes.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/theme/app_typography.dart';
 import '../../../../shared/widgets/app_pressable.dart';
+import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_progress_bar.dart';
 import '../../../../shared/widgets/app_status_badge.dart';
 import '../../../../shared/widgets/pending_sync_badge.dart';
@@ -23,6 +25,7 @@ class ComponentHealthCard extends StatelessWidget {
     required this.intervalKm,
     required this.lastServiceKm,
     required this.currentKm,
+    this.reminderDate,
     this.hasPendingWrites = false,
     this.onTap,
   });
@@ -34,10 +37,11 @@ class ComponentHealthCard extends StatelessWidget {
   final int intervalKm;
 
   /// Kilometer saat servis terakhir (km)
-  final int lastServiceKm;
+  final int? lastServiceKm;
 
   /// Kilometer odometer motor saat ini (km)
   final int currentKm;
+  final DateTime? reminderDate;
 
   /// True bila data komponen masih menunggu dikirim ke server.
   final bool hasPendingWrites;
@@ -47,10 +51,30 @@ class ComponentHealthCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final serviceKm = lastServiceKm;
+    if (serviceKm == null) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        child: AppCard(onTap: onTap, child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(ComponentType.getLabel(componentType), style: AppTypography.headlineSm()),
+            const SizedBox(height: AppSpacing.xs),
+            Text('Riwayat awal belum diketahui', style: AppTypography.bodyMd()),
+            Text('Isi KM penggantian di Ubah Motor atau catat servis saat komponen diganti.',
+                style: AppTypography.bodySm(color: AppColors.onSurfaceVariant)),
+            if (onTap != null) Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: Text('Catat servis', style: AppTypography.labelMd(color: AppColors.primary)),
+            ),
+          ],
+        )),
+      );
+    }
     final health = calculateComponentHealth(
       intervalKm: intervalKm,
       currentKm: currentKm,
-      lastServiceKm: lastServiceKm,
+      lastServiceKm: serviceKm,
     );
 
     final iconData = _getComponentIcon(componentType);
@@ -161,6 +185,11 @@ class ComponentHealthCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
+                  if (reminderDate case final date?)
+                    Text(
+                      'Perkiraan mencapai sisa 10% pada ${ServiceCalculator.formatFullDate(date)}.',
+                      style: AppTypography.bodySm(color: AppColors.onSurfaceVariant),
+                    ),
                   Align(
                     alignment: Alignment.centerRight,
                     child: Text(

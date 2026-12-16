@@ -157,7 +157,7 @@ class ServiceController extends Notifier<ServiceControllerState> {
 
       // Sinkronkan ulang jadwal notifikasi
       unawaited(
-        ref.read(notificationSchedulerProvider).syncSelectedVehicleNotifications(),
+        ref.read(notificationSchedulerProvider).refreshForVehicle(vehicleId),
       );
 
       state = state.copyWith(
@@ -199,7 +199,7 @@ class ServiceController extends Notifier<ServiceControllerState> {
 
       // Sinkronkan ulang jadwal notifikasi
       unawaited(
-        ref.read(notificationSchedulerProvider).syncSelectedVehicleNotifications(),
+        ref.read(notificationSchedulerProvider).refreshForVehicle(vehicleId),
       );
 
       state = state.copyWith(

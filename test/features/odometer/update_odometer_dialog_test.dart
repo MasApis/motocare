@@ -44,7 +44,7 @@ void main() {
 
       // Verifikasi judul dialog
       expect(find.text('Perbarui KM motor'), findsOneWidget);
-      expect(find.text('ANGKA KM DI SPEEDOMETER'), findsOneWidget);
+      expect(find.text('KM TOTAL DI PANEL MOTOR'), findsOneWidget);
       expect(find.text('Tercatat sebelumnya: 14.280 KM'), findsOneWidget);
 
       // Verifikasi input berisi KM saat ini sebagai nilai awal

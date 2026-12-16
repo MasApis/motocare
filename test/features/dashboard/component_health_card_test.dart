@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:motocare/core/vehicle_components.dart';
 import 'package:motocare/features/dashboard/ui/widgets/component_health_card.dart';
 import 'package:motocare/shared/widgets/app_progress_bar.dart';
@@ -16,6 +17,22 @@ void main() {
   }
 
   group('ComponentHealthCard Widget Tests', () {
+    testWidgets('riwayat belum diketahui tidak menampilkan persen atau sisa km', (tester) async {
+      await tester.pumpWidget(buildTestableWidget(const ComponentHealthCard(
+        componentType: ComponentType.gearOil, intervalKm: 8000, lastServiceKm: null, currentKm: 11500,
+      )));
+      expect(find.text('Riwayat awal belum diketahui'), findsOneWidget);
+      expect(find.byType(AppProgressBar), findsNothing);
+      expect(find.textContaining('%'), findsNothing);
+    });
+    testWidgets('menampilkan tanggal perkiraan dalam bahasa Indonesia', (tester) async {
+      await initializeDateFormatting('id_ID', null);
+      await tester.pumpWidget(buildTestableWidget(ComponentHealthCard(
+        componentType: ComponentType.engineOil, intervalKm: 2000,
+        lastServiceKm: 1000, currentKm: 1000, reminderDate: DateTime(2027, 1, 4),
+      )));
+      expect(find.text('Perkiraan mencapai sisa 10% pada 4 Januari 2027.'), findsOneWidget);
+    });
     testWidgets('menampilkan perkiraan jadwal ganti Oli Mesin (> 30%) dengan benar', (tester) async {
       // Oli mesin: interval 2000, lastServiceKm 10000, currentKm 10500 (terpakai 500 km = 25%, sisa 1500 km = 75%)
       await tester.pumpWidget(

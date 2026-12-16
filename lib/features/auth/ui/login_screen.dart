@@ -41,6 +41,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _submit() async {
+    if (_isLoading) return;
     // Hapus error sebelumnya
     setState(() => _errorMessage = null);
 
@@ -60,8 +61,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       }
       // Navigasi ditangani oleh router redirect (authStateProvider)
     } on AuthException catch (e) {
+      if (!mounted) return;
       setState(() => _errorMessage = e.message);
     } catch (_) {
+      if (!mounted) return;
       setState(
         () => _errorMessage =
             'Terjadi kesalahan. Periksa koneksi internet dan coba lagi.',
@@ -93,6 +96,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               _buildTabSwitch(),
               const SizedBox(height: AppSpacing.lg),
               // Form Card
+              if (!_isLogin) ...[
+                Text('Langkah 1 dari 3 · Buat akun', style: AppTypography.labelMd(color: AppColors.primary)),
+                const SizedBox(height: AppSpacing.xs),
+                Text('Setelah ini, siapkan motor pertama dan riwayat penggantiannya.', style: AppTypography.bodyMd()),
+                const SizedBox(height: AppSpacing.md),
+              ],
               _buildFormCard(),
               const SizedBox(height: AppSpacing.xl),
             ],
@@ -354,7 +363,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             const SizedBox(height: AppSpacing.lg),
             // Submit button
             AppButton(
-              text: _isLogin ? 'Masuk ke Akun' : 'Daftar Akun',
+              text: _isLogin ? 'Masuk ke Akun' : 'Daftar & lanjut ke motor',
               onPressed: _isLoading ? null : _submit,
               isLoading: _isLoading,
               icon: Icon(

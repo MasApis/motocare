@@ -166,7 +166,7 @@ void main() {
       // Verifikasi Dialog Konfirmasi muncul dengan pesan ramah
       expect(find.text('Hapus Catatan Servis?'), findsOneWidget);
       expect(
-        find.textContaining('Kartu komponen akan kembali menghitung sisa masa pakai dari servis sebelumnya'),
+        find.textContaining('Perkiraan jadwal komponen akan dihitung dari servis sebelumnya'),
         findsOneWidget,
       );
       expect(find.text('Batal'), findsOneWidget);

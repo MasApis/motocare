@@ -18,23 +18,14 @@ final odometerLogsStreamProvider =
   return repository.watchOdometerLogs(vehicleId);
 });
 
-/// Stream catatan log odometer untuk motor yang sedang aktif terpilih di dashboard
-final selectedVehicleOdometerLogsProvider =
-    StreamProvider<List<OdometerLog>>((ref) {
-  final activeVehicle = ref.watch(selectedVehicleProvider);
-  if (activeVehicle == null) {
-    return Stream.value([]);
-  }
-  final repository = ref.watch(odometerRepositoryProvider);
-  return repository.watchOdometerLogs(activeVehicle.id);
-});
-
 /// Provider perhitungan rata-rata KM harian (± X km/hari) untuk kendaraan aktif
-final selectedVehicleDailyAverageKmProvider = Provider<double>((ref) {
-  final logsAsync = ref.watch(selectedVehicleOdometerLogsProvider);
-  final logs = logsAsync.asData?.value ?? [];
+final selectedVehicleDailyAverageKmProvider = Provider<double?>((ref) {
+  final vehicle = ref.watch(selectedVehicleProvider);
+  if (vehicle == null) return null;
+  final logs = ref.watch(odometerLogsStreamProvider(vehicle.id)).asData?.value;
+  if (logs == null) return null;
   final entries = logs.map((l) => l.toOdometerEntry()).toList();
-  return calculateDailyAverageKm(entries);
+  return calculateDailyAverageKm(entries, estimatedDailyKm: vehicle.usage.estimatedDailyKm);
 });
 
 /// Controller untuk menangani input dan pembaruan angka odometer
@@ -58,26 +49,7 @@ class OdometerController {
       date: date,
     );
 
-    // Memicu perhitungan ulang notifikasi di background secara aman
-    try {
-      final vehicleRepo = _ref.read(vehicleRepositoryProvider);
-      final vehicle = await vehicleRepo.getVehicle(vehicleId);
-      if (vehicle != null) {
-        final components = await vehicleRepo.getComponents(vehicleId);
-        final logs = await _repository.getOdometerLogs(vehicleId);
-        final entries = logs.map((l) => l.toOdometerEntry()).toList();
-        final dailyAvg = calculateDailyAverageKm(entries);
-
-        final scheduler = _ref.read(notificationSchedulerProvider);
-        await scheduler.syncNotificationsForVehicle(
-          vehicle: vehicle,
-          components: components,
-          dailyAverageKm: dailyAvg,
-        );
-      }
-    } catch (_) {
-      // Kegagalan penjadwalan notifikasi tidak boleh membatalkan penyimpanan odometer
-    }
+    await _ref.read(notificationSchedulerProvider).refreshForVehicle(vehicleId);
 
     return result;
   }

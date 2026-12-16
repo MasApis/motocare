@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:motocare/core/vehicle_usage.dart';
 import 'package:motocare/features/dashboard/ui/widgets/vehicle_hero_card.dart';
 import 'package:motocare/features/odometer/data/models/odometer_log_model.dart';
 import 'package:motocare/features/odometer/providers/odometer_providers.dart';
@@ -38,6 +39,16 @@ void main() {
   }
 
   group('VehicleHeroCard Widget Tests', () {
+    testWidgets('menampilkan perkiraan bulanan motor tanpa menambah angka KM', (tester) async {
+      await tester.pumpWidget(buildTestableWidget(
+        child: VehicleHeroCard(vehicle: testVehicle.copyWith(
+          usage: const VehicleUsage(distanceKm: 750, period: DistancePeriod.month),
+        ), itemNumber: 1, totalItems: 1),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Perkiraan awal · Sekitar 25 km per hari'), findsOneWidget);
+      expect(find.text('14.280'), findsOneWidget);
+    });
     testWidgets('menampilkan info motor dan rata-rata harian saat data kurang', (tester) async {
       await tester.pumpWidget(
         buildTestableWidget(
@@ -62,7 +73,7 @@ void main() {
       expect(find.text('KM'), findsOneWidget);
 
       // Verifikasi rata-rata fallback 20 km/hari
-      expect(find.text('Sekitar 20 km per hari'), findsOneWidget);
+      expect(find.text('Perkiraan awal · Sekitar 20 km per hari'), findsOneWidget);
 
       // Verifikasi tombol Perbarui KM
       expect(find.text('Perbarui KM'), findsOneWidget);

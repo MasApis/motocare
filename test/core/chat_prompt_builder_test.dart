@@ -38,6 +38,14 @@ void main() {
       expect(summary.statusLabel, 'Belum perlu diganti');
     });
 
+    test('asisten menerima riwayat belum diketahui tanpa angka rekaan', () {
+      final summary = ComponentContextSummary.fromKm(type: ComponentType.vBelt, intervalKm: 20000, lastServiceKm: null, currentKm: 11500);
+      expect(summary.healthPercent, isNull);
+      final prompt = ChatPromptBuilder.buildSystemInstruction(vehicleName: 'Motor', brand: 'Honda', model: 'BeAT', currentKm: 11500, components: [summary]);
+      expect(prompt, contains('V-Belt: Riwayat awal belum diketahui.'));
+      expect(prompt, isNot(contains('null km')));
+    });
+
     test('buildSystemInstruction memuat peran mekanik matic, data motor, dan guardrail', () {
       final components = [
         ComponentContextSummary.fromKm(

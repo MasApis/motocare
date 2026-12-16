@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/odometer_calculator.dart';
 import '../../../core/red_zone_calculator.dart';
 import '../../odometer/providers/odometer_providers.dart';
 import '../../vehicles/data/models/vehicle_component_model.dart';
@@ -67,10 +69,15 @@ class NotificationScheduler {
     await _service.initialize();
 
     for (final comp in components) {
+      final serviceKm = comp.lastServiceKm;
+      if (serviceKm == null) {
+        await _service.cancelNotification(vehicle.id, comp.type);
+        continue;
+      }
       final isRed = calculateKmToRedZone(
         intervalKm: comp.intervalKm,
         currentKm: vehicle.currentKm,
-        lastServiceKm: comp.lastServiceKm,
+        lastServiceKm: serviceKm,
       ) <= 0;
 
       if (isRed) {
@@ -90,12 +97,16 @@ class NotificationScheduler {
         }
       } else {
         // Jika belum merah, hitung tanggal masuk zona merah
-        final redZoneDate = calculateRedZoneDate(
+        final redZoneDate = upcomingRedZoneDate(
           intervalKm: comp.intervalKm,
           currentKm: vehicle.currentKm,
-          lastServiceKm: comp.lastServiceKm,
+          lastServiceKm: serviceKm,
           dailyAverageKm: dailyAverageKm,
         );
+        if (redZoneDate == null) {
+          await _service.cancelNotification(vehicle.id, comp.type);
+          continue;
+        }
 
         await _service.scheduleRedZoneNotification(
           vehicleId: vehicle.id,
@@ -110,19 +121,29 @@ class NotificationScheduler {
   /// Menjadwalkan ulang untuk kendaraan aktif yang sedang dimuat
   Future<void> syncSelectedVehicleNotifications() async {
     final vehicle = _ref.read(selectedVehicleProvider);
-    if (vehicle == null) return;
+    if (vehicle != null) await refreshForVehicle(vehicle.id);
+  }
 
-    final componentsAsync = _ref.read(selectedVehicleComponentsProvider);
-    final components = componentsAsync.asData?.value ?? [];
-    if (components.isEmpty) return;
-
-    final avgKm = _ref.read(selectedVehicleDailyAverageKmProvider);
-
-    await syncNotificationsForVehicle(
-      vehicle: vehicle,
-      components: components,
-      dailyAverageKm: avgKm,
-    );
+  Future<void> refreshForVehicle(String vehicleId) async {
+    try {
+      final vehicles = _ref.read(vehicleRepositoryProvider);
+      final odometers = _ref.read(odometerRepositoryProvider);
+      final vehicle = await vehicles.getVehicle(vehicleId);
+      if (vehicle == null) return;
+      final components = await vehicles.getComponents(vehicleId);
+      if (components.isEmpty) return;
+      final logs = await odometers.getOdometerLogs(vehicleId);
+      await syncNotificationsForVehicle(
+        vehicle: vehicle,
+        components: components,
+        dailyAverageKm: calculateDailyAverageKm(
+          logs.map((log) => log.toOdometerEntry()).toList(),
+          estimatedDailyKm: vehicle.usage.estimatedDailyKm,
+        ),
+      );
+    } catch (e) {
+      debugPrint('Jadwal pengingat motor belum bisa diperbarui: $e');
+    }
   }
 
   /// Membatalkan seluruh notifikasi untuk kendaraan tertentu (misal saat dihapus)

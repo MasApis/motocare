@@ -1,4 +1,10 @@
+import 'dart:convert';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import '../../../core/save_status.dart';
 
 /// Custom exception carrying a user-friendly Indonesian message.
 class AuthException implements Exception {
@@ -17,6 +23,30 @@ class AuthRepository {
 
   AuthRepository(this._auth);
 
+  final _setupStorage = const FlutterSecureStorage();
+
+  String _setupKey(String email) =>
+      'motor_setup_${base64UrlEncode(utf8.encode(email.trim().toLowerCase()))}';
+
+  Stream<bool> watchFirstMotorSetup(User user) async* {
+    final key = _setupKey(user.email ?? '');
+    var localPending = await _setupStorage.read(key: key) == 'pending';
+    // Akun yang sudah masuk tetap dapat membuka Beranda saat HP offline.
+    yield localPending;
+    final doc = FirebaseFirestore.instance.collection('users').doc(user.uid);
+    await for (final snapshot in doc.snapshots(includeMetadataChanges: true)) {
+      final pending = snapshot.data()?['firstMotorSetupPending'];
+      if (pending is! bool || pending == localPending) continue;
+      localPending = pending;
+      if (pending) {
+        await _setupStorage.write(key: key, value: 'pending');
+      } else {
+        await _setupStorage.delete(key: key);
+      }
+      yield pending;
+    }
+  }
+
   /// Emits the current user (or `null`) whenever the auth state changes.
   Stream<User?> authStateChanges() => _auth.authStateChanges();
 
@@ -26,10 +56,7 @@ class AuthRepository {
   /// Signs in with [email] and [password].
   ///
   /// Throws [AuthException] with an Indonesian message on failure.
-  Future<void> signInWithEmailAndPassword(
-    String email,
-    String password,
-  ) async {
+  Future<void> signInWithEmailAndPassword(String email, String password) async {
     try {
       await _auth.signInWithEmailAndPassword(email: email, password: password);
     } on FirebaseAuthException catch (e) {
@@ -67,12 +94,27 @@ class AuthRepository {
     String email,
     String password,
   ) async {
+    // Simpan niat daftar sebelum Auth berpindah layar agar setup dapat dilanjutkan.
+    final key = _setupKey(email);
+    final alreadyPending = await _setupStorage.read(key: key) == 'pending';
+    await _setupStorage.write(key: key, value: 'pending');
     try {
-      await _auth.createUserWithEmailAndPassword(
+      final credential = await _auth.createUserWithEmailAndPassword(
         email: email,
         password: password,
       );
+      try {
+        await awaitServerAck(
+          FirebaseFirestore.instance
+              .collection('users')
+              .doc(credential.user!.uid)
+              .set({'firstMotorSetupPending': true}, SetOptions(merge: true)),
+        );
+      } on FirebaseException {
+        // Penanda di HP tetap tersedia jika penulisan ke server tertunda.
+      }
     } on FirebaseAuthException catch (e) {
+      if (!alreadyPending) await _setupStorage.delete(key: key);
       switch (e.code) {
         case 'email-already-in-use':
           throw const AuthException(

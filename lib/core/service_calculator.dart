@@ -146,9 +146,9 @@ abstract final class ServiceCalculator {
   /// Aturan SPEC 2.1 & F5:
   /// "Saat catatan dihapus, lastServiceKm tiap komponen dihitung ulang: KM dari catatan
   /// 'diganti' untuk komponen itu dengan KM tertinggi yang tersisa; jika tidak ada, kembali ke baselineKm."
-  static int calculateComponentLastServiceKmAfterDelete({
+  static int? calculateComponentLastServiceKmAfterDelete({
     required String componentType,
-    required int baselineKm,
+    required int? baselineKm,
     required List<ServiceRecordSummary> remainingRecords,
   }) {
     int? maxReplacedKm;
@@ -169,7 +169,7 @@ abstract final class ServiceCalculator {
     if (maxReplacedKm != null) {
       return maxReplacedKm < 0 ? 0 : maxReplacedKm;
     }
-    return baselineKm < 0 ? 0 : baselineKm;
+    return baselineKm != null && baselineKm < 0 ? 0 : baselineKm;
   }
 
   /// Kompatibilitas mundur untuk daftar KM mentah
