@@ -107,6 +107,7 @@ motocare/
 │   │   └── vehicles/          # Tambah, kelola, & ganti kendaraan
 │   ├── shared/                # Tema warna, tipografi, komponen bersama
 │   └── main.dart              # Entrypoint aplikasi
+├── server/                    # Server perantara MotoAI (Cloudflare Workers)
 ├── test/                      # 201 Unit & Widget test
 ├── docs/                      # Spesifikasi & desain
 │   ├── SPEC.md                #   daftar fitur resmi (sumber kebenaran)
@@ -131,17 +132,11 @@ Rilis siap pakai tersedia di halaman **Releases** repositori ini.
 
 > APK dari GitHub **tidak diperbarui otomatis**. Untuk versi baru, unduh lagi dan pasang menimpa versi lama — data Anda tidak hilang karena tersimpan di akun, bukan di HP.
 
-### Mengaktifkan Chat AI (sekali saja, gratis)
+### Chat AI (langsung siap pakai)
 
-APK publik **tidak berisi kunci API apa pun**. Kode akses AI memakai akun Groq Anda; setiap penggunaan mengurangi batas gratis akun tersebut. Simpan kode ini dan jangan bagikan. Petunjuk membuat dan memasukkannya tersedia di layar Chat AI.
+APK publik **tidak berisi kunci Groq**. Kunci disimpan sebagai secret di server perantara (Cloudflare Workers) milik pengembang; pengguna tidak perlu mengisi kunci apa pun. Buka tab **Chat AI** dan langsung bertanya.
 
-1. Buka [console.groq.com/keys](https://console.groq.com/keys) di browser, masuk dengan akun Google. Gratis, tanpa kartu kredit.
-2. Tekan **Create API Key**, beri nama bebas, lalu **salin** kuncinya (hanya ditampilkan sekali).
-3. Di aplikasi: buka tab **Chat AI** → tekan **Atur Kunci API** → tempel → **Simpan**.
-
-Kunci disimpan terenkripsi di HP Anda (Android Keystore) dan hanya dikirim ke Groq saat chat dipakai. Tidak pernah dikirim ke pembuat aplikasi. Tombol **Hapus kunci** ada di dialog yang sama.
-
-Tanpa kode akses, fitur lain tetap berjalan normal: beranda, pencatatan KM, catatan servis, notifikasi, dan laporan PDF.
+Jika server sedang tidak bisa dihubungi atau batas pemakaian tercapai, aplikasi menampilkan pesan ramah untuk mencoba lagi nanti. Fitur lain tetap berjalan normal: beranda, pencatatan KM, catatan servis, notifikasi, dan laporan PDF.
 
 ---
 
@@ -211,13 +206,13 @@ firebase deploy --only firestore:rules
 Alternatif tanpa CLI: **Firestore Database → Rules →** tempel isi `firestore.rules` **→ Publish**.
 
 ### 6. Jalankan Aplikasi
-Untuk mengaktifkan fitur asisten **MotoAI**, Anda perlu API Key dari [Groq Console](https://console.groq.com/keys) (gratis, tanpa kartu kredit).
+Fitur asisten **MotoAI** memakai server perantara yang sudah disiapkan. Untuk pengembangan, deploy server sekali saja mengikuti [server/README.md](server/README.md): kunci Groq disimpan sebagai secret di Cloudflare Workers, bukan di aplikasi.
 
-Buat file `dart_defines.json` di root proyek (cukup **sekali**), isinya:
+Buat file `dart_defines.json` di root proyek (cukup **sekali**), isinya hanya URL server:
 
 ```json
 {
-  "GROQ_API_KEY": "gsk_kunci_asli_anda_disini"
+  "CHAT_PROXY_URL": "https://motocare-chat.nama-anda.workers.dev/chat"
 }
 ```
 
@@ -227,17 +222,15 @@ Cara tercepat, salin contohnya:
 cp dart_defines.example.json dart_defines.json
 ```
 
-Lalu isi kunci asli Anda di file itu. Setelah itu jalankan:
+Lalu isi URL server Anda di file itu. Setelah itu jalankan:
 
 ```bash
 flutter run --dart-define-from-file=dart_defines.json
 ```
 
-> **File `dart_defines.json` sudah masuk `.gitignore`**, jadi kunci Anda tidak akan ikut ter-commit. Jangan hapus baris itu dari `.gitignore`.
-
-> **Untuk build yang dibagikan ke orang lain, jangan sertakan flag ini.** Kunci dari `--dart-define` **ditempel ke dalam APK saat build**, jadi siapa pun yang memegang APK bisa mengambilnya. Build publik dibuat tanpa kunci; pengguna mengisi kuncinya sendiri di layar Chat AI.
+> **File `dart_defines.json` sudah masuk `.gitignore`**. Jangan isi kunci Groq di file ini atau di mana pun dalam aplikasi; kunci hanya disimpan sebagai secret server.
 >
-> Tanpa kode akses, seluruh fitur pemantauan motor, servis, pencatatan KM, notifikasi, dan PDF tetap berfungsi normal. Hanya fitur chatbot yang menampilkan panduan konfigurasi.
+> Jika `CHAT_PROXY_URL` belum diisi, fitur lain tetap berjalan normal; Chat AI menampilkan pesan bahwa layanan belum siap.
 
 Saat pertama kali dijalankan, **dashboard kemungkinan masih kosong**. Itu wajar — lanjut ke langkah 7.
 
@@ -280,19 +273,13 @@ keyAlias=...
 storeFile=/jalur/lengkap/ke/keystore.jks
 ```
 
-Untuk build yang dibagikan (tanpa kunci API di dalamnya):
-
-```bash
-flutter build apk --release --split-per-abi
-```
-
-Untuk build pribadi yang ingin langsung memakai kunci Anda:
+Untuk build rilis dengan Chat AI aktif (hanya berisi URL server, tanpa kunci):
 
 ```bash
 flutter build apk --release --split-per-abi --dart-define-from-file=dart_defines.json
 ```
 
-> **Jangan bagikan APK hasil perintah kedua.** Kuncinya ikut tercetak di dalam APK.
+APK yang dibagikan tidak memuat kunci Groq; kunci tetap di secret server perantara.
 
 > **Peringatan:** build rilis memakai **Play Integrity**, bukan debug token. APK rilis yang dipasang manual (sideload, bukan lewat Play Store) umumnya **gagal** pemeriksaan App Check.
 >
@@ -384,12 +371,12 @@ flutter test
 
 ## 🔒 Keamanan & Kebijakan Privasi
 
-- Kunci API tidak disimpan di dalam repositori **maupun di dalam APK publik**. Kunci Groq diisi pengguna di layar Chat AI dan disimpan terenkripsi di perangkat (`flutter_secure_storage`). Saat pengembangan, `dart_defines.json` (sudah di-`.gitignore`) masih bisa dipakai lewat `--dart-define-from-file`.
+- Kunci Groq tidak disimpan di dalam repositori **maupun di dalam APK**. Kunci Groq disimpan sebagai secret di server perantara Cloudflare Workers (`server/`); aplikasi hanya memakai URL server lewat `dart_defines.json` (`CHAT_PROXY_URL`, sudah di-`.gitignore`).
 - Data pengguna diisolasi pada tingkat sub-koleksi Firestore (`users/{uid}/vehicles/...`) sehingga tiap pengguna hanya dapat membaca dan menulis data miliknya sendiri. Aturannya ada di `firestore.rules` — lihat [langkah 5](#5-pasang-firestore-security-rules).
 - **Firebase App Check** memastikan permintaan ke Firestore hanya datang dari aplikasi asli, bukan dari skrip pihak lain.
 - Berkas berisi kunci (`google-services.json`, `firebase_options.dart`, `key.properties`, `dart_defines.json`, `*.jks`) tidak disimpan di repo. Daftar lengkapnya ada di [CONTRIBUTING.md](CONTRIBUTING.md#lampiran-b-daftar-berkas-rahasia).
 
-> **Yang perlu diketahui:** kalau Anda menjalankan `flutter build` **dengan** `--dart-define-from-file`, kunci Groq Anda **tertanam di dalam APK** dan bisa diambil siapa pun yang memegang file itu. Untuk dibagikan, build **tanpa** flag tersebut. Penjelasan lengkap ada di [CONTRIBUTING.md bagian 3b](CONTRIBUTING.md#3b-kunci-groq-tidak-tersimpan-di-aplikasi).
+> **Yang perlu diketahui:** `dart_defines.json` hanya berisi URL server, bukan kunci Groq, sehingga aman dipakai saat build. Jangan pernah menaruh `GROQ_API_KEY` di file aplikasi; simpan hanya lewat `npx wrangler secret put GROQ_API_KEY` di server.
 
 ---
 

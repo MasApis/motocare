@@ -46,7 +46,7 @@ git clone https://github.com/MasApis/motocare.git
 cd motocare
 flutter pub get
 flutterfire configure                          # membuat 2 file rahasia (lihat bagian 3)
-cp dart_defines.example.json dart_defines.json # lalu isi kunci Groq Anda di file itu
+cp dart_defines.example.json dart_defines.json # lalu isi URL server perantara (lihat server/README.md)
 flutter run --dart-define-from-file=dart_defines.json
 ```
 
@@ -93,7 +93,7 @@ Repo ini **sengaja tidak menyimpan** empat file ini. Tanpa ketiganya yang pertam
 |---|---|---|
 | `android/app/google-services.json` | Menghubungkan aplikasi Android ke Firebase | `flutterfire configure` |
 | `lib/firebase_options.dart` | Alamat & kunci project untuk kode Dart | `flutterfire configure` |
-| `dart_defines.json` | Kunci API Groq untuk fitur Chat AI | Dibuat sendiri (lihat [3b](#3b-kunci-groq-tidak-tersimpan-di-aplikasi)) |
+| `dart_defines.json` | URL server perantara untuk fitur Chat AI (bukan kunci Groq) | Dibuat sendiri (lihat [3b](#3b-kunci-groq-tidak-tersimpan-di-aplikasi)) |
 | `android/key.properties` | Tanda tangan APK rilis | Dibuat sendiri (hanya perlu saat build rilis) |
 
 Kabar baiknya: **dua yang pertama dibuat otomatis.** File `firebase.json` di repo sudah menyimpan daftar project dan app ID, jadi cukup satu perintah:
@@ -156,23 +156,9 @@ Untuk `google-services.json`, unduh dari halaman yang sama: **Project Settings �
 
 ### 3b. Kunci Groq tidak tersimpan di aplikasi
 
-Fitur Chat AI butuh kunci dari [Groq Console](https://console.groq.com/keys). Ada dua cara kunci masuk ke aplikasi:
+Fitur Chat AI memanggil [Groq Cloud API](https://console.groq.com/keys) lewat server perantara Cloudflare Workers di folder `server/`. Kunci Groq disimpan sebagai **secret server** (`npx wrangler secret put GROQ_API_KEY`), bukan di kode, aset, atau APK. Aplikasi hanya menerima URL server lewat `CHAT_PROXY_URL` di `dart_defines.json`.
 
-| Cara | Untuk siapa | Kunci ikut di APK? |
-|---|---|---|
-| **Diisi pengguna di layar Chat AI** | APK yang dibagikan / rilis | **Tidak** |
-| `--dart-define-from-file=dart_defines.json` | Pengembangan di HP sendiri | Ya |
-
-**Cara utama (dipakai build publik):** kunci ditempel pengguna di layar Chat AI, lalu disimpan terenkripsi di perangkat lewat `flutter_secure_storage` (Android Keystore). Kode membacanya di `lib/features/chatbot/data/api_key_store.dart`. Kalau belum ada, layar Chat menampilkan ajakan *"Chat AI butuh kunci API"* — bukan error teknis.
-
-**Cara pengembangan:** `dart_defines.json` masih didukung sebagai nilai cadangan, karena lebih cepat daripada menempel kunci tiap kali install ulang. Kunci dari flag ini dibaca lewat `String.fromEnvironment`, yang nilainya **diketahui saat kompilasi** — artinya kunci itu **ditempel ke dalam APK saat build**.
-
-Konsekuensinya kalau memakai cara pengembangan:
-
-1. **Harus disertakan setiap kali build.** Kalau lupa, chatbot menampilkan panduan mengatur kunci.
-2. **Kunci bisa diambil orang dari APK Anda.** Siapa pun yang memegang file APK bisa mengeluarkannya dengan alat sederhana.
-
-Karena itu, simpan kunci di satu file yang tidak masuk repo:
+Ikuti [server/README.md](server/README.md) untuk deploy server. Di root proyek:
 
 ```bash
 cp dart_defines.example.json dart_defines.json
@@ -182,7 +168,7 @@ Isi `dart_defines.json`:
 
 ```json
 {
-  "GROQ_API_KEY": "gsk_kunci_asli_anda_disini"
+  "CHAT_PROXY_URL": "https://motocare-chat.nama-anda.workers.dev/chat"
 }
 ```
 
@@ -194,7 +180,7 @@ flutter run --dart-define-from-file=dart_defines.json
 
 File `dart_defines.json` sudah tercantum di `.gitignore`. **Jangan hapus baris itu**, dan jangan pakai `git add -f` untuk file tersebut.
 
-> **Jangan bagikan APK hasil build Anda yang berisi kunci Groq.** Untuk dibagikan, build **tanpa** `--dart-define-from-file`. Pengguna mengisi kuncinya sendiri di layar Chat AI, jadi kuota Anda tidak terpakai dan kunci Anda tidak pernah keluar dari HP Anda.
+> **Jangan pernah menaruh `GROQ_API_KEY` di `dart_defines.json` atau file aplikasi lain.** Kunci hanya boleh ada di secret server perantara; APK yang dibagikan cukup memuat URL server (bukan rahasia).
 
 ---
 
@@ -579,8 +565,8 @@ Aplikasi tetap jalan penuh; hanya Chat AI yang meminta konfigurasi.
 | Notifikasi pukul 08:00 tidak muncul | Izin "Alarm & pengingat" belum diizinkan | Pengaturan HP → Aplikasi → MotoCare → izin Alarm & pengingat |
 | Notifikasi tidak muncul sama sekali | Izin notifikasi ditolak | Pengaturan HP → Aplikasi → MotoCare → Notifikasi |
 | "KM baru tidak boleh lebih kecil dari KM terakhir" | Memang validasi, bukan bug | Isi odometer ≥ angka terakhir |
-| Chat AI menampilkan "butuh kunci API" | Pengguna belum mengisi kunci di layar Chat AI | Tekan **Atur Kunci API**, tempel kunci dari [console.groq.com/keys](https://console.groq.com/keys). Lihat [3b](#3b-kunci-groq-tidak-tersimpan-di-aplikasi) |
-| Chat AI bilang kunci tidak valid | Kunci Groq salah atau sudah dicabut | Buat kunci baru di [console.groq.com/keys](https://console.groq.com/keys) |
+| Chat AI menampilkan "Layanan MotoAI belum siap" | `CHAT_PROXY_URL` belum diisi saat build/run | Isi URL server di `dart_defines.json` (lihat [3b](#3b-kunci-groq-tidak-tersimpan-di-aplikasi) dan [server/README.md](server/README.md)) |
+| Chat AI bilang batas penggunaan/gangguan sementara | Kuota Groq habis, batas laju server tercapai, atau kunci server dicabut | Coba lagi nanti; periksa secret `GROQ_API_KEY` di Cloudflare Workers |
 | Data tidak muncul di HP baru atau setelah install ulang | Salinan lokal Firestore hanya ada di HP yang pernah membuka aplikasi | Buka sekali dengan internet, setelah itu bisa dipakai offline |
 | Catatan bertanda "Menunggu dikirim" lama hilang | Belum terkirim ke server | Tunggu internet tersambung; penanda hilang sendiri |
 | "Menunggu dikirim" **tidak pernah** hilang padahal internet lancar | Server menolak atau tujuan salah | Baca log: `adb logcat -d \| grep -E "Firestore\|AppCheck"`, lalu cocokkan dengan dua baris di bawah |

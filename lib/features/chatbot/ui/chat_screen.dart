@@ -6,12 +6,9 @@ import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_shapes.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/theme/app_typography.dart';
-import '../../../../shared/widgets/app_button.dart';
 import '../../vehicles/providers/vehicle_providers.dart';
-import '../providers/api_key_providers.dart';
 import '../providers/chat_providers.dart';
 import '../providers/connection_providers.dart';
-import 'widgets/api_key_dialog.dart';
 import 'widgets/chat_bubble.dart';
 import 'widgets/chat_input_bar.dart';
 
@@ -62,7 +59,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   Widget build(BuildContext context) {
     final chatState = ref.watch(chatNotifierProvider);
     final connectionStatus = ref.watch(connectionStatusProvider);
-    final apiKeyState = ref.watch(apiKeyProvider);
     final activeVehicle = ref.watch(selectedVehicleProvider);
     final vehicleDisplayName = activeVehicle?.displayName ?? 'Motor Matic';
 
@@ -165,11 +161,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ],
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Symbols.key),
-            tooltip: 'Atur kode akses AI',
-            onPressed: () => ApiKeyDialog.show(context),
-          ),
           if (chatState.messages.isNotEmpty)
             IconButton(
               icon: const Icon(Symbols.refresh),
@@ -233,89 +224,34 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
           // Daftar Pesan
           Expanded(
-            child: apiKeyState.status == ApiKeyStatus.checking
-                ? const Center(child: CircularProgressIndicator())
-                : apiKeyState.status == ApiKeyStatus.missing
-                    ? _buildMissingKeyState()
-                    : chatState.messages.isEmpty
-                        ? _buildEmptyState(vehicleDisplayName)
-                        : ListView.builder(
-                            controller: _scrollController,
-                            padding: const EdgeInsets.symmetric(
-                              vertical: AppSpacing.md,
-                              horizontal: AppSpacing.xs,
-                            ),
-                            itemCount: chatState.messages.length +
-                                (chatState.isLoading ? 1 : 0),
-                            itemBuilder: (context, index) {
-                              if (index < chatState.messages.length) {
-                                return ChatBubble(
-                                  message: chatState.messages[index],
-                                );
-                              }
-                              // Indikator Loading / Mengetik
-                              return _buildLoadingBubble();
-                            },
-                          ),
+            child: chatState.messages.isEmpty
+                ? _buildEmptyState(vehicleDisplayName)
+                : ListView.builder(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.md,
+                      horizontal: AppSpacing.xs,
+                    ),
+                    itemCount: chatState.messages.length +
+                        (chatState.isLoading ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (index < chatState.messages.length) {
+                        return ChatBubble(
+                          message: chatState.messages[index],
+                        );
+                      }
+                      // Indikator Loading / Mengetik
+                      return _buildLoadingBubble();
+                    },
+                  ),
           ),
 
-          // Input Bar Bawah (disembunyikan selama kunci belum siap)
-          if (apiKeyState.status == ApiKeyStatus.ready)
-            ChatInputBar(
-              isLoading: chatState.isLoading,
-              onSend: (text) {
-                ref.read(chatNotifierProvider.notifier).sendMessage(text);
-              },
-            ),
-        ],
-      ),
-    );
-  }
-
-  /// Tampilan saat pengguna belum mengatur kunci API di perangkat.
-  Widget _buildMissingKeyState() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const SizedBox(height: 24),
-          Container(
-            width: 72,
-            height: 72,
-            decoration: const BoxDecoration(
-              color: AppColors.primaryFixed,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Symbols.key,
-              size: 36,
-              color: AppColors.primary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            'Chat AI butuh kunci API',
-            style: AppTypography.headlineSm(),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Kode akses untuk memakai layanan AI. Pemakaian mengurangi batas gratis akun Groq Anda. Simpan kode ini dan jangan bagikan; kode hanya disimpan di HP ini.',
-            style: AppTypography.bodyMd(color: AppColors.onSurfaceVariant),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          AppButton(
-            text: 'Atur Kunci API',
-            icon: const Icon(Symbols.key, size: 20),
-            onPressed: () => ApiKeyDialog.show(context),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Langkah: buka console.groq.com/keys, masuk ke akun Groq, pilih "Create API Key", salin kode, lalu kembali ke aplikasi dan tempel melalui "Atur Kunci API". Jangan bagikan kode ini.',
-            style: AppTypography.bodySm(color: AppColors.outline),
-            textAlign: TextAlign.center,
+          // Input Bar Bawah
+          ChatInputBar(
+            isLoading: chatState.isLoading,
+            onSend: (text) {
+              ref.read(chatNotifierProvider.notifier).sendMessage(text);
+            },
           ),
         ],
       ),

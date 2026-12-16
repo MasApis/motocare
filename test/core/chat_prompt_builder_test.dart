@@ -38,62 +38,17 @@ void main() {
       expect(summary.statusLabel, 'Belum perlu diganti');
     });
 
-    test('asisten menerima riwayat belum diketahui tanpa angka rekaan', () {
-      final summary = ComponentContextSummary.fromKm(type: ComponentType.vBelt, intervalKm: 20000, lastServiceKm: null, currentKm: 11500);
-      expect(summary.healthPercent, isNull);
-      final prompt = ChatPromptBuilder.buildSystemInstruction(vehicleName: 'Motor', brand: 'Honda', model: 'BeAT', currentKm: 11500, components: [summary]);
-      expect(prompt, contains('V-Belt: Riwayat awal belum diketahui.'));
-      expect(prompt, isNot(contains('null km')));
-    });
-
-    test('buildSystemInstruction memuat peran mekanik matic, data motor, dan guardrail', () {
-      final components = [
-        ComponentContextSummary.fromKm(
-          type: ComponentType.engineOil,
-          intervalKm: 2000,
-          lastServiceKm: 0,
-          currentKm: 1200,
-        ),
-        ComponentContextSummary.fromKm(
-          type: ComponentType.gearOil,
-          intervalKm: 8000,
-          lastServiceKm: 0,
-          currentKm: 1200,
-        ),
-        ComponentContextSummary.fromKm(
-          type: ComponentType.vBelt,
-          intervalKm: 20000,
-          lastServiceKm: 0,
-          currentKm: 19000,
-        ),
-      ];
-
-      final instruction = ChatPromptBuilder.buildSystemInstruction(
-        vehicleName: 'Vario Harian',
-        brand: 'Honda',
-        model: 'Vario 160',
-        currentKm: 1200,
-        components: components,
+    test('konteks komponen belum diketahui tidak memakai angka rekaan', () {
+      final summary = ComponentContextSummary.fromKm(
+        type: ComponentType.vBelt,
+        intervalKm: 20000,
+        lastServiceKm: null,
+        currentKm: 11500,
       );
 
-      // Verifikasi peran & prinsip matic
-      expect(instruction, contains('MotoAI'));
-      expect(instruction, contains('asisten mekanik sepeda motor matic'));
-      expect(instruction, contains('CVT (transmisi otomatis)'));
-      expect(instruction, contains('TIDAK MEMILIKI: rantai roda'));
-
-      // Verifikasi data motor aktif
-      expect(instruction, contains('Vario Harian (Honda Vario 160)'));
-      expect(instruction, contains('1200 km'));
-      expect(instruction, contains('Oli Mesin'));
-      expect(instruction, contains('Oli Gardan'));
-      expect(instruction, contains('V-Belt'));
-
-      // Verifikasi struktur diagnosa dan guardrail
-      expect(instruction, contains('Kemungkinan penyebab'));
-      expect(instruction, contains('Yang bisa diperiksa sendiri'));
-      expect(instruction, contains('Yang bisa diminta ke bengkel'));
-      expect(instruction, contains('tolak dengan ramah dan sopan'));
+      expect(summary.remainingKm, isNull);
+      expect(summary.healthPercent, isNull);
+      expect(summary.statusLabel, 'Riwayat awal belum diketahui');
     });
 
     test('trimHistory mempertahankan seluruh pesan jika panjang <= 10', () {

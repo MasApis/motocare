@@ -3,190 +3,202 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:motocare/core/chat_prompt_builder.dart';
+import 'package:motocare/core/vehicle_components.dart';
 import 'package:motocare/features/chatbot/data/chat_repository.dart';
+
+const _endpoint = 'https://motocare-chat.contoh.workers.dev/chat';
+
+Future<String> _send(
+  GroqChatRepository repo, {
+  List<({String role, String text})> history = const [],
+  String userMessage = 'Motor saya bunyi aneh',
+}) {
+  return repo.sendMessage(
+    vehicleName: 'Vario Harian',
+    brand: 'Honda',
+    model: 'Vario 160',
+    currentKm: 1200,
+    components: const [],
+    history: history,
+    userMessage: userMessage,
+  );
+}
 
 void main() {
   group('GroqChatRepository Unit Tests', () {
-    test('Melempar ChatException ramah jika kunci API belum diatur', () async {
-      final repo = GroqChatRepository(apiKey: '');
+    test('Melempar ChatException ramah jika URL perantara belum diatur', () async {
+      final repo = GroqChatRepository(endpoint: '   ');
 
-      expect(
-        () => repo.sendMessage(
-          systemInstruction: 'Anda adalah mekanik',
-          history: [],
-          userMessage: 'Motor saya bunyi aneh',
-        ),
+      await expectLater(
+        _send(repo),
         throwsA(
           isA<ChatException>().having(
             (e) => e.userFriendlyMessage,
             'userFriendlyMessage',
-            contains('Kode akses AI Groq belum diatur'),
+            contains('Layanan MotoAI belum siap'),
           ),
         ),
       );
     });
 
-    test('Melempar ChatException jika API key hanya berisi spasi kosong', () async {
-      final repo = GroqChatRepository(apiKey: '   ');
-
-      expect(
-        () => repo.sendMessage(
-          systemInstruction: 'Anda adalah mekanik',
-          history: [],
-          userMessage: 'Motor saya bunyi aneh',
-        ),
-        throwsA(
-          isA<ChatException>().having(
-            (e) => e.userFriendlyMessage,
-            'userFriendlyMessage',
-            contains('Kode akses AI Groq belum diatur'),
-          ),
-        ),
-      );
-    });
-
-    test('Mendukung payload dengan karakter Unicode (bullet •, emotikon) via utf8.encode', () async {
-      // Menyiapkan mock request & response
-      final fakeRequest = _FakeHttpClientRequest();
-      final fakeClient = _FakeHttpClient(fakeRequest);
-
-      final repo = GroqChatRepository(
-        apiKey: 'gsk_test_valid_key',
-        httpClient: fakeClient,
-      );
-
-      final result = await repo.sendMessage(
-        systemInstruction: '• Poin analisa motor 🛵',
-        history: [],
-        userMessage: 'Keluhan tarikan gredek • CVT',
-      );
-
-      expect(result, 'Respon aman dari AI');
-      // Memastikan request body di-encode sebagai byte utf8 tanpa melempar ArgumentError
-      expect(fakeRequest.writtenBytes, isNotEmpty);
-    });
-
-    test('mencoba model cadangan saat HTTP 400 model_decommissioned', () async {
+    test('Mengirim ke URL perantara tanpa header Authorization dan tanpa kunci', () async {
       final client = _ScriptedHttpClient(
-        chatResponses: [
-          const _FakeResponseData(
-            400,
-            '{"error":{"code":"model_decommissioned","message":"Model decommissioned"}}',
-          ),
-          const _FakeResponseData(
-            200,
-            '{"choices":[{"message":{"content":"Jawaban cadangan"}}]}',
-          ),
-        ],
-        modelResponses: [
-          const _FakeResponseData(
-            200,
-            '{"data":[{"id":"openai/gpt-oss-120b"},{"id":"openai/gpt-oss-20b"}]}',
-          ),
+        responses: [
+          const _FakeResponseData(200, '{"reply":"Jawaban dari perantara"}'),
         ],
       );
-      final repo = GroqChatRepository(
-        apiKey: 'gsk_test_valid_key',
-        modelName: 'openai/gpt-oss-120b',
-        httpClient: client,
-      );
+      final repo = GroqChatRepository(endpoint: _endpoint, httpClient: client);
+      final components = [
+        ComponentContextSummary.fromKm(
+          type: ComponentType.engineOil,
+          intervalKm: 2000,
+          lastServiceKm: 0,
+          currentKm: 1200,
+        ),
+      ];
 
       final result = await repo.sendMessage(
-        systemInstruction: 'Anda adalah mekanik',
-        history: [],
+        vehicleName: 'Vario Harian',
+        brand: 'Honda',
+        model: 'Vario 160',
+        currentKm: 1200,
+        components: components,
+        history: const [
+          (role: 'user', text: 'Halo'),
+          (role: 'assistant', text: 'Halo juga'),
+        ],
         userMessage: 'Motor saya bunyi aneh',
       );
 
-      expect(result, 'Jawaban cadangan');
-      expect(client.chatRequestBodies, hasLength(2));
-      expect(client.chatRequestBodies.first, contains('"model":"openai/gpt-oss-120b"'));
-      expect(client.chatRequestBodies.last, contains('"model":"openai/gpt-oss-20b"'));
-      expect(client.modelRequestCount, 1);
+      expect(result, 'Jawaban dari perantara');
+      expect(client.requestUri, Uri.parse(_endpoint));
+      final headers =
+          client.lastHeaders.keys.map((k) => k.toLowerCase()).toList();
+      expect(headers, isNot(contains('authorization')));
+      expect(client.lastBody, isNot(contains('gsk_')));
+      expect(client.lastBody, isNot(contains('Authorization')));
+
+      final body = jsonDecode(client.lastBody) as Map<String, dynamic>;
+      expect(body['vehicle'], {
+        'name': 'Vario Harian',
+        'brand': 'Honda',
+        'model': 'Vario 160',
+        'currentKm': 1200,
+      });
+      expect(body['components'], [
+        {
+          'type': 'engine_oil',
+          'remainingKm': 800,
+          'healthPercent': 40,
+          'statusLabel': 'Belum perlu diganti',
+        },
+      ]);
+
+      final messages = body['messages'] as List<dynamic>;
+      expect(messages, hasLength(3));
+      expect(
+        messages.any((m) => (m as Map<String, dynamic>)['role'] == 'system'),
+        isFalse,
+      );
+      expect(messages.last, {
+        'role': 'user',
+        'content': 'Motor saya bunyi aneh',
+      });
     });
 
-    test('mengingat model pengganti untuk pesan berikutnya', () async {
+    test('Mendukung payload dengan karakter Unicode (bullet •, emotikon) via utf8.encode', () async {
       final client = _ScriptedHttpClient(
-        chatResponses: [
-          const _FakeResponseData(
-            400,
-            '{"error":{"code":"model_decommissioned","message":"Model decommissioned"}}',
-          ),
-          const _FakeResponseData(
-            200,
-            '{"choices":[{"message":{"content":"Jawaban pertama"}}]}',
-          ),
-          const _FakeResponseData(
-            200,
-            '{"choices":[{"message":{"content":"Jawaban kedua"}}]}',
-          ),
-        ],
-        modelResponses: [
-          const _FakeResponseData(200, '{"data":[{"id":"openai/gpt-oss-20b"}]}'),
+        responses: [
+          const _FakeResponseData(200, '{"reply":"Respon aman dari AI"}'),
         ],
       );
-      final repo = GroqChatRepository(
-        apiKey: 'gsk_test_valid_key',
-        modelName: 'openai/gpt-oss-120b',
-        httpClient: client,
+      final repo = GroqChatRepository(endpoint: _endpoint, httpClient: client);
+
+      final result = await _send(
+        repo,
+        userMessage: 'Keluhan tarikan gredek • CVT 🛵',
       );
 
-      await repo.sendMessage(
-        systemInstruction: 'Anda adalah mekanik',
-        history: [],
-        userMessage: 'Pertama',
-      );
-      final second = await repo.sendMessage(
-        systemInstruction: 'Anda adalah mekanik',
-        history: [],
-        userMessage: 'Kedua',
-      );
+      expect(result, 'Respon aman dari AI');
+      expect(client.lastBody, contains('Keluhan tarikan gredek • CVT 🛵'));
+    });
 
-      expect(second, 'Jawaban kedua');
-      expect(client.modelRequestCount, 1);
-      expect(client.chatRequestBodies, hasLength(3));
-      expect(client.chatRequestBodies[2], contains('"model":"openai/gpt-oss-20b"'));
+    test('Menolak balasan tanpa isi reply yang valid', () async {
+      final client = _ScriptedHttpClient(
+        responses: [const _FakeResponseData(200, '{"reply":"   "}')],
+      );
+      final repo = GroqChatRepository(endpoint: _endpoint, httpClient: client);
+
+      await expectLater(
+        _send(repo),
+        throwsA(isA<ChatException>()),
+      );
+    });
+
+    test('mengirim maksimal 10 pesan percakapan termasuk pesan baru', () async {
+      final client = _ScriptedHttpClient(
+        responses: [
+          const _FakeResponseData(200, '{"reply":"Jawaban"}'),
+        ],
+      );
+      final repo = GroqChatRepository(endpoint: _endpoint, httpClient: client);
+      final history = [
+        for (var i = 0; i < 12; i++)
+          (role: i.isEven ? 'user' : 'assistant', text: 'Pesan $i'),
+      ];
+
+      await _send(repo, history: history, userMessage: 'Pesan baru');
+
+      final body = jsonDecode(client.lastBody) as Map<String, dynamic>;
+      final messages = (body['messages'] as List<dynamic>)
+          .cast<Map<String, dynamic>>()
+          .toList();
+      expect(messages, hasLength(10));
+      expect(
+        messages.map((m) => m['content']).toList(),
+        [
+          for (var i = 3; i < 12; i++) 'Pesan $i',
+          'Pesan baru',
+        ],
+      );
+      expect(messages.where((m) => m['role'] == 'model'), isEmpty);
+      expect(messages.any((m) => m['role'] == 'assistant'), isTrue);
+      expect(messages.last, {'role': 'user', 'content': 'Pesan baru'});
     });
 
     final statusCases = <({int status, String body, String expected})>[
       (
+        status: 400,
+        body: '{"error":"invalid_request","message":"Permintaan tidak valid."}',
+        expected: 'belum bisa membalas',
+      ),
+      (
         status: 401,
-        body: '{"error":{"message":"invalid api key"}}',
-        expected: 'tidak valid',
+        body: '{"error":"ai_unavailable"}',
+        expected: 'tidak tersedia',
       ),
       (
         status: 429,
-        body: '{"error":{"message":"rate limit reached"}}',
+        body: '{"error":"rate_limited","message":"Terlalu banyak permintaan."}',
         expected: 'Batas penggunaan gratis',
       ),
       (
         status: 500,
-        body: '{"error":{"message":"internal server error"}}',
+        body: '{"error":"ai_unavailable"}',
         expected: 'gangguan sementara',
-      ),
-      (
-        status: 400,
-        body: '{"error":{"message":"invalid request"}}',
-        expected: 'belum bisa membalas',
       ),
     ];
 
     for (final c in statusCases) {
       test('memetakan HTTP ${c.status} ke pesan ramah', () async {
         final client = _ScriptedHttpClient(
-          chatResponses: [_FakeResponseData(c.status, c.body)],
-          modelResponses: const [],
+          responses: [_FakeResponseData(c.status, c.body)],
         );
-        final repo = GroqChatRepository(
-          apiKey: 'gsk_test_valid_key',
-          httpClient: client,
-        );
+        final repo = GroqChatRepository(endpoint: _endpoint, httpClient: client);
 
         await expectLater(
-          repo.sendMessage(
-            systemInstruction: 'Anda adalah mekanik',
-            history: [],
-            userMessage: 'Motor saya bunyi aneh',
-          ),
+          _send(repo),
           throwsA(
             isA<ChatException>().having(
               (e) => e.userFriendlyMessage,
@@ -195,56 +207,26 @@ void main() {
             ),
           ),
         );
-        expect(client.modelRequestCount, 0);
       });
     }
 
-    test('mengirim maksimal 10 pesan percakapan termasuk pesan baru', () async {
+    test('memetakan gangguan koneksi ke pesan ramah', () async {
       final client = _ScriptedHttpClient(
-        chatResponses: [
-          const _FakeResponseData(
-            200,
-            '{"choices":[{"message":{"content":"Jawaban"}}]}',
+        responses: const [],
+        error: const SocketException('connection failed'),
+      );
+      final repo = GroqChatRepository(endpoint: _endpoint, httpClient: client);
+
+      await expectLater(
+        _send(repo),
+        throwsA(
+          isA<ChatException>().having(
+            (e) => e.userFriendlyMessage,
+            'userFriendlyMessage',
+            contains('Koneksi internet terputus'),
           ),
-        ],
-        modelResponses: const [],
+        ),
       );
-      final repo = GroqChatRepository(
-        apiKey: 'gsk_test_valid_key',
-        httpClient: client,
-      );
-      final history = [
-        for (var i = 0; i < 12; i++)
-          (role: i.isEven ? 'user' : 'assistant', text: 'Pesan $i'),
-      ];
-
-      await repo.sendMessage(
-        systemInstruction: 'Anda adalah mekanik',
-        history: history,
-        userMessage: 'Pesan baru',
-      );
-
-      final body =
-          jsonDecode(client.chatRequestBodies.single) as Map<String, dynamic>;
-      final messages = body['messages'] as List<dynamic>;
-      expect(messages, hasLength(11)); // 1 system + 10 percakapan
-      final conversation = messages
-          .skip(1)
-          .cast<Map<String, dynamic>>()
-          .toList();
-      expect(
-        conversation.map((m) => m['content']).toList(),
-        [
-          for (var i = 3; i < 12; i++) 'Pesan $i',
-          'Pesan baru',
-        ],
-      );
-      expect(
-        conversation.where((m) => m['role'] == 'model'),
-        isEmpty,
-      );
-      expect(conversation.any((m) => m['role'] == 'assistant'), isTrue);
-      expect(conversation.last, {'role': 'user', 'content': 'Pesan baru'});
     });
   });
 }
@@ -257,34 +239,26 @@ class _FakeResponseData {
 }
 
 class _ScriptedHttpClient implements HttpClient {
-  _ScriptedHttpClient({
-    required List<_FakeResponseData> chatResponses,
-    required List<_FakeResponseData> modelResponses,
-  })  : _chatResponses = [...chatResponses],
-        _modelResponses = [...modelResponses];
+  _ScriptedHttpClient({required List<_FakeResponseData> responses, this.error})
+      : _responses = [...responses];
 
-  final List<_FakeResponseData> _chatResponses;
-  final List<_FakeResponseData> _modelResponses;
-  final List<String> chatRequestBodies = [];
-  int modelRequestCount = 0;
+  final List<_FakeResponseData> _responses;
+  final Object? error;
+  Uri? requestUri;
+  Map<String, String> lastHeaders = {};
+  String lastBody = '';
 
   @override
   Future<HttpClientRequest> postUrl(Uri url) async {
-    final response = _chatResponses.removeAt(0);
+    requestUri = url;
+    if (error != null) throw error!;
+    final response = _responses.removeAt(0);
     return _ScriptedHttpClientRequest(
-      onClose: (body) {
-        chatRequestBodies.add(body);
+      onClose: (headers, body) {
+        lastHeaders = headers;
+        lastBody = body;
         return _ScriptedHttpClientResponse(response);
       },
-    );
-  }
-
-  @override
-  Future<HttpClientRequest> getUrl(Uri url) async {
-    modelRequestCount++;
-    final response = _modelResponses.removeAt(0);
-    return _ScriptedHttpClientRequest(
-      onClose: (_) => _ScriptedHttpClientResponse(response),
     );
   }
 
@@ -298,7 +272,8 @@ class _ScriptedHttpClient implements HttpClient {
 class _ScriptedHttpClientRequest implements HttpClientRequest {
   _ScriptedHttpClientRequest({required this.onClose});
 
-  final HttpClientResponse Function(String body) onClose;
+  final HttpClientResponse Function(Map<String, String> headers, String body)
+      onClose;
   final List<int> _bytes = [];
   final _FakeHttpHeaders _headers = _FakeHttpHeaders();
 
@@ -312,7 +287,7 @@ class _ScriptedHttpClientRequest implements HttpClientRequest {
 
   @override
   Future<HttpClientResponse> close() async {
-    return onClose(utf8.decode(_bytes));
+    return onClose(_headers.values, utf8.decode(_bytes));
   }
 
   @override
@@ -347,70 +322,12 @@ class _ScriptedHttpClientResponse extends Stream<List<int>>
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _FakeHttpClient implements HttpClient {
-  _FakeHttpClient(this.request);
-  final _FakeHttpClientRequest request;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) {
-    if (invocation.memberName == #postUrl) {
-      return Future.value(request);
-    }
-    return super.noSuchMethod(invocation);
-  }
-}
-
 class _FakeHttpHeaders implements HttpHeaders {
-  final Map<String, Object> _headers = {};
+  final Map<String, String> values = {};
 
   @override
   void set(String name, Object value, {bool preserveHeaderCase = false}) {
-    _headers[name] = value;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _FakeHttpClientRequest implements HttpClientRequest {
-  final List<int> writtenBytes = [];
-  final _FakeHttpHeaders _headers = _FakeHttpHeaders();
-
-  @override
-  HttpHeaders get headers => _headers;
-
-  @override
-  void add(List<int> data) {
-    writtenBytes.addAll(data);
-  }
-
-  @override
-  Future<HttpClientResponse> close() {
-    return Future.value(_FakeHttpClientResponse());
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _FakeHttpClientResponse extends Stream<List<int>> implements HttpClientResponse {
-  @override
-  int get statusCode => 200;
-
-  @override
-  StreamSubscription<List<int>> listen(
-    void Function(List<int> event)? onData, {
-    Function? onError,
-    void Function()? onDone,
-    bool? cancelOnError,
-  }) {
-    final jsonResponse = '{"choices":[{"message":{"content":"Respon aman dari AI"}}]}';
-    return Stream.value(utf8.encode(jsonResponse)).listen(
-      onData,
-      onError: onError,
-      onDone: onDone,
-      cancelOnError: cancelOnError,
-    );
+    values[name] = value.toString();
   }
 
   @override

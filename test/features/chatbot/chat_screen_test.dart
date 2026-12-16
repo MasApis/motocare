@@ -9,8 +9,6 @@ import 'package:motocare/core/chat_prompt_builder.dart';
 import 'package:motocare/core/connection_checker.dart';
 import 'package:motocare/features/auth/providers/auth_providers.dart';
 import 'package:motocare/features/chatbot/data/chat_repository.dart';
-import 'package:motocare/features/chatbot/data/api_key_store.dart';
-import 'package:motocare/features/chatbot/providers/api_key_providers.dart';
 import 'package:motocare/features/chatbot/providers/chat_providers.dart';
 import 'package:motocare/features/chatbot/providers/connection_providers.dart';
 import 'package:motocare/features/chatbot/ui/chat_screen.dart';
@@ -26,7 +24,11 @@ class FakeChatRepository implements ChatRepository {
 
   @override
   Future<String> sendMessage({
-    required String systemInstruction,
+    required String vehicleName,
+    required String brand,
+    required String model,
+    required int currentKm,
+    required List<ComponentContextSummary> components,
     required List<({String role, String text})> history,
     required String userMessage,
   }) async {
@@ -41,22 +43,6 @@ class FakeChatRepository implements ChatRepository {
     }
     return reply;
   }
-}
-
-/// Penyimpanan kunci palsu agar widget test tidak menyentuh Android Keystore.
-class FakeApiKeyStore implements ApiKeyStore {
-  FakeApiKeyStore([this.value]);
-
-  String? value;
-
-  @override
-  Future<String?> read() async => value;
-
-  @override
-  Future<void> save(String key) async => value = key;
-
-  @override
-  Future<void> clear() async => value = null;
 }
 
 void main() {
@@ -76,7 +62,6 @@ void main() {
       ProviderScope(
         overrides: [
           chatRepositoryProvider.overrideWithValue(fakeRepo),
-          apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore('gsk_uji')),
           authStateProvider.overrideWith((ref) => Stream.value(null)),
           connectionCheckerProvider.overrideWithValue(
             fakeChecker(online: true),
@@ -103,7 +88,6 @@ void main() {
       ProviderScope(
         overrides: [
           chatRepositoryProvider.overrideWithValue(fakeRepo),
-          apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore('gsk_uji')),
           authStateProvider.overrideWith((ref) => Stream.value(null)),
           connectionCheckerProvider.overrideWithValue(
             fakeChecker(online: true),
@@ -147,7 +131,6 @@ void main() {
       ProviderScope(
         overrides: [
           chatRepositoryProvider.overrideWithValue(fakeRepo),
-          apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore('gsk_uji')),
           authStateProvider.overrideWith((ref) => Stream.value(null)),
           connectionCheckerProvider.overrideWithValue(
             fakeChecker(online: true),
@@ -184,7 +167,6 @@ void main() {
       ProviderScope(
         overrides: [
           chatRepositoryProvider.overrideWithValue(fakeRepo),
-          apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore('gsk_uji')),
           authStateProvider.overrideWith((ref) => Stream.value(null)),
           connectionCheckerProvider.overrideWithValue(
             fakeChecker(online: true),
@@ -236,7 +218,6 @@ void main() {
       ProviderScope(
         overrides: [
           chatRepositoryProvider.overrideWithValue(fakeRepo),
-          apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore('gsk_uji')),
           authStateProvider.overrideWith((ref) => Stream.value(null)),
           connectionCheckerProvider.overrideWithValue(
             fakeChecker(online: true),
@@ -271,7 +252,6 @@ void main() {
       ProviderScope(
         overrides: [
           chatRepositoryProvider.overrideWithValue(fakeRepo),
-          apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore('gsk_uji')),
           authStateProvider.overrideWith((ref) => Stream.value(null)),
           connectionCheckerProvider.overrideWithValue(
             fakeChecker(online: true),
@@ -305,7 +285,6 @@ void main() {
       ProviderScope(
         overrides: [
           chatRepositoryProvider.overrideWithValue(fakeRepo),
-          apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore('gsk_uji')),
           authStateProvider.overrideWith((ref) => Stream.value(null)),
           connectionCheckerProvider.overrideWithValue(
             fakeChecker(online: false),
@@ -330,7 +309,6 @@ void main() {
       ProviderScope(
         overrides: [
           chatRepositoryProvider.overrideWithValue(fakeRepo),
-          apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore('gsk_uji')),
           authStateProvider.overrideWith((ref) => Stream.value(null)),
           connectionCheckerProvider.overrideWithValue(
             fakeChecker(online: true),
@@ -347,42 +325,12 @@ void main() {
     expect(find.text('Internet terputus'), findsNothing);
   });
 
-  testWidgets('Menampilkan ajakan mengatur kunci saat kunci belum ada',
+  testWidgets('Layar chat langsung siap tanpa teks kunci API',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
-          apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore()),
-          authStateProvider.overrideWith((ref) => Stream.value(null)),
-          connectionCheckerProvider.overrideWithValue(
-            fakeChecker(online: true),
-          ),
-        ],
-        child: const MaterialApp(
-          home: ChatScreen(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Chat AI butuh kunci API'), findsOneWidget);
-    expect(find.text('Atur Kunci API'), findsOneWidget);
-    // Kolom ketik disembunyikan selama kunci belum diatur.
-    expect(find.byType(TextField), findsNothing);
-    // Empty state biasa tidak ditampilkan.
-    expect(find.text('Selamat Datang di MotoAI!'), findsNothing);
-  });
-
-  testWidgets('Chat normal saat kunci sudah diatur',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
-          apiKeyStoreProvider.overrideWithValue(
-            FakeApiKeyStore('gsk_sudah_diatur'),
-          ),
           authStateProvider.overrideWith((ref) => Stream.value(null)),
           connectionCheckerProvider.overrideWithValue(
             fakeChecker(online: true),
@@ -397,6 +345,10 @@ void main() {
 
     expect(find.text('Selamat Datang di MotoAI!'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
-    expect(find.text('Chat AI butuh kunci API'), findsNothing);
+    expect(find.byIcon(Symbols.key), findsNothing);
+    expect(find.textContaining('Kunci API'), findsNothing);
+    expect(find.textContaining('kode akses'), findsNothing);
+    expect(find.textContaining('Kode akses'), findsNothing);
+    expect(find.byTooltip('Atur kode akses AI'), findsNothing);
   });
 }

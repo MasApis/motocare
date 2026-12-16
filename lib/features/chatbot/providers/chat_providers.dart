@@ -7,15 +7,10 @@ import '../../vehicles/data/models/vehicle_component_model.dart';
 import '../../vehicles/providers/vehicle_providers.dart';
 import '../data/chat_repository.dart';
 import '../data/models/chat_message_model.dart';
-import 'api_key_providers.dart';
 
-/// Provider instance repository chatbot (default menggunakan Groq API).
-///
-/// Kunci diambil dari pengaturan pengguna di perangkat; berubah saat kunci
-/// disimpan atau dihapus sehingga repository ikut dibuat ulang.
+/// Provider instance repository chatbot lewat server perantara MotoAI.
 final chatRepositoryProvider = Provider<ChatRepository>((ref) {
-  final key = ref.watch(apiKeyProvider.select((state) => state.key)) ?? '';
-  return GroqChatRepository(apiKey: key);
+  return GroqChatRepository();
 });
 
 /// State untuk sesi obrolan chatbot
@@ -49,6 +44,10 @@ class ChatState {
 /// Notifier pengelola riwayat pesan sesi memori chatbot (F7)
 class ChatNotifier extends Notifier<ChatState> {
   int _sessionToken = 0;
+  int _messageCounter = 0;
+
+  String _newMessageId() =>
+      '${DateTime.now().microsecondsSinceEpoch}-${_messageCounter++}';
 
   @override
   ChatState build() {
@@ -73,7 +72,7 @@ class ChatNotifier extends Notifier<ChatState> {
     }
 
     final trimmedText = text.trim();
-    final userMessageId = DateTime.now().millisecondsSinceEpoch.toString();
+    final userMessageId = _newMessageId();
     final sessionToken = _sessionToken;
 
     final userMessage = ChatMessage(
@@ -116,14 +115,6 @@ class ChatNotifier extends Notifier<ChatState> {
         }).toList();
       }
 
-      final systemInstruction = ChatPromptBuilder.buildSystemInstruction(
-        vehicleName: vehicleName,
-        brand: brand,
-        model: model,
-        currentKm: currentKm,
-        components: componentSummaries,
-      );
-
       // Siapkan riwayat obrolan sesi ini; pemangkasan 10 pesan dilakukan repository.
       final history = state.messages
           .where((m) => m.id != userMessageId && m.status == ChatMessageStatus.sent)
@@ -132,14 +123,18 @@ class ChatNotifier extends Notifier<ChatState> {
 
       final chatRepo = ref.read(chatRepositoryProvider);
       final responseText = await chatRepo.sendMessage(
-        systemInstruction: systemInstruction,
+        vehicleName: vehicleName,
+        brand: brand,
+        model: model,
+        currentKm: currentKm,
+        components: componentSummaries,
         history: history,
         userMessage: trimmedText,
       );
       if (sessionToken != _sessionToken) return;
 
       final aiMessage = ChatMessage(
-        id: (DateTime.now().millisecondsSinceEpoch + 1).toString(),
+        id: _newMessageId(),
         text: ChatPromptBuilder.cleanResponseText(responseText),
         isUser: false,
         timestamp: DateTime.now(),
@@ -153,7 +148,7 @@ class ChatNotifier extends Notifier<ChatState> {
     } on ChatException catch (e) {
       if (sessionToken != _sessionToken) return;
       final errorMessage = ChatMessage(
-        id: (DateTime.now().millisecondsSinceEpoch + 1).toString(),
+        id: _newMessageId(),
         text: e.userFriendlyMessage,
         isUser: false,
         timestamp: DateTime.now(),
@@ -167,7 +162,7 @@ class ChatNotifier extends Notifier<ChatState> {
     } catch (_) {
       if (sessionToken != _sessionToken) return;
       final errorMessage = ChatMessage(
-        id: (DateTime.now().millisecondsSinceEpoch + 1).toString(),
+        id: _newMessageId(),
         text:
             'Terjadi kendala saat menghubungi asisten MotoAI. Silakan periksa koneksi internet Anda dan coba lagi.',
         isUser: false,

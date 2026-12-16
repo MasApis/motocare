@@ -38,7 +38,7 @@ Pemilik motor matic harian: mahasiswa, pekerja, pengemudi ojek online.
 | State management | **Riverpod** (`flutter_riverpod`) |
 | Backend | **Firebase**: Authentication (email + password) dan Cloud Firestore (offline persistence aktif) |
 | Navigasi | `go_router` |
-| AI | LLM via **Groq Cloud API** (model default `openai/gpt-oss-120b`, daftar fallback lain ada di `chat_repository.dart`) gratis tanpa kartu kredit; **kunci API diisi pengguna di layar Chat** dan disimpan terenkripsi di perangkat (`flutter_secure_storage`), bukan di dalam APK. Untuk pengembangan, `--dart-define-from-file=dart_defines.json` masih dipakai sebagai nilai cadangan. Firebase AI Logic (Gemini) dan Cloud Functions/Vertex AI tidak dipakai |
+| AI | LLM via **Groq Cloud API** (model default `openai/gpt-oss-120b`, daftar fallback ada di server perantara `server/`) gratis tanpa kartu kredit. **Kunci Groq disimpan sebagai secret di server perantara Cloudflare Workers** (bukan di APK/aplikasi); pengguna tidak mengisi kunci. Aplikasi hanya menerima URL server lewat `--dart-define-from-file=dart_defines.json` (`CHAT_PROXY_URL`). Prompt sistem dan batas panjang pesan (300 karakter) ada di server perantara. Firebase AI Logic (Gemini) dan Cloud Functions/Vertex AI tidak dipakai |
 | Notifikasi | `flutter_local_notifications`, notifikasi dijadwalkan pada tanggal tertentu (tanpa background service) |
 | PDF | `pdf` + `printing` (atau `share_plus`) |
 | UI/UX | Desain dari **Google Stitch** (export zip) di `docs/design/` (tiap layar: `screen.png` + `code.html`); peta layar ke fitur di `docs/design/SCREENS.md`; aturan visual di `docs/DESIGN.md` (MotoSense Design System). `code.html` hanya acuan nilai dan tata letak, bukan kode yang disalin ke Flutter |
@@ -220,7 +220,7 @@ Fitur dianggap **selesai** jika semua kriterianya terpenuhi, test terkait lulus,
 - AI diberi peran ahli mekanik motor matic dan konteks motor aktif (model, KM sekarang, status komponen).
 - Setiap jawaban disertai pengingat singkat bahwa ini dugaan dan perlu dicek bengkel untuk masalah serius; pertanyaan di luar topik motor ditolak dengan sopan.
 - Ada status mengetik/loading, pesan gagal yang ramah saat offline atau API error, dan batas panjang pesan.
-- **Kunci API diisi pengguna sendiri** dan disimpan di perangkat (Android Keystore), bukan di dalam aplikasi. Build publik dibuat tanpa kunci. Saat kunci belum diatur, layar Chat menampilkan ajakan "Atur Kunci API", bukan error teknis.
+- **Kunci Groq disimpan di server perantara** (secret Cloudflare Workers), bukan di dalam aplikasi/APK. Pengguna tidak mengisi kunci dan layar Chat langsung siap dipakai. Build memakai URL server lewat `--dart-define-from-file` (`CHAT_PROXY_URL`). Server menyimpan prompt sistem, membatasi panjang pesan 300 karakter, dan membatasi laju (15 pesan/menit per IP dan 300 pesan/hari).
 - Berjalan 100% gratis tanpa kartu kredit: tidak ada layanan yang membutuhkan Blaze atau langganan berbayar.
 - Hemat kuota gratis: batas panjang pesan (300 karakter), hanya 10 pesan terakhir termasuk pesan baru yang dikirim sebagai konteks, tombol kirim nonaktif saat menunggu jawaban.
 - Saat kuota atau batas laju tercapai, tampil pesan ramah ("coba lagi nanti"), bukan error teknis.
@@ -257,8 +257,8 @@ Tata letak layar mengikuti `docs/design/` (10 layar; lihat `docs/design/SCREENS.
 
 | Risiko | Mitigasi |
 |--------|----------|
-| Kunci Groq terbaca dari APK | Batasi kuota di konsol Groq, rotasi kunci sebelum APK dibagikan, jangan unggah APK publik dengan kunci aktif; kunci tidak pernah masuk repositori |
-| Kuota gratis Groq habis atau berubah | Batasi panjang pesan dan konteks, pesan ramah saat limit; opsi model/kunci lain nanti jika pengguna bertambah |
+| Kunci Groq terbaca dari APK | Kunci disimpan sebagai secret di server perantara, tidak pernah masuk APK/repositori; batasi kuota di konsol Groq dan rotasi bila bocor |
+| Kuota gratis Groq habis atau berubah | Batasi panjang pesan, konteks, dan laju di server perantara; pesan ramah saat limit; opsi model/kunci lain nanti jika pengguna bertambah |
 | Interval komponen tidak akurat | Bisa diubah pengguna; tampilkan catatan "sesuaikan dengan buku manual" |
 | Notifikasi tidak muncul (penghemat baterai HP tertentu) | Beri panduan di aplikasi; uji di HP asli |
 | Scope terlalu besar | Satu fitur per tahap; selesai F1 sampai F5 dulu sebagai inti |

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:motocare/core/chat_prompt_builder.dart';
 import 'package:motocare/core/vehicle_components.dart';
 import 'package:motocare/features/auth/providers/auth_providers.dart';
 import 'package:motocare/features/chatbot/data/chat_repository.dart';
@@ -26,17 +27,29 @@ class _FakeChatRepository implements ChatRepository {
   int callCount = 0;
   Completer<String>? completer;
   ChatException? exception;
-  String? lastSystemInstruction;
+  String? lastVehicleName;
+  String? lastBrand;
+  String? lastModel;
+  int? lastCurrentKm;
+  List<ComponentContextSummary>? lastComponents;
   List<({String role, String text})>? lastHistory;
 
   @override
   Future<String> sendMessage({
-    required String systemInstruction,
+    required String vehicleName,
+    required String brand,
+    required String model,
+    required int currentKm,
+    required List<ComponentContextSummary> components,
     required List<({String role, String text})> history,
     required String userMessage,
   }) {
     callCount++;
-    lastSystemInstruction = systemInstruction;
+    lastVehicleName = vehicleName;
+    lastBrand = brand;
+    lastModel = model;
+    lastCurrentKm = currentKm;
+    lastComponents = components;
     lastHistory = history;
     if (exception != null) return Future.error(exception!);
     return completer?.future ?? Future.value('Jawaban AI');
@@ -296,10 +309,16 @@ void main() {
       await pending;
 
       expect(repo.callCount, 1);
-      expect(
-        repo.lastSystemInstruction,
-        contains('Oli Mesin: sisa 800 km (40%, status: Belum perlu diganti)'),
+      expect(repo.lastVehicleName, 'Vario Harian');
+      expect(repo.lastBrand, 'Honda');
+      expect(repo.lastModel, 'Vario 160');
+      expect(repo.lastCurrentKm, 1200);
+      final oil = repo.lastComponents!.firstWhere(
+        (c) => c.type == ComponentType.engineOil,
       );
+      expect(oil.remainingKm, 800);
+      expect(oil.healthPercent, 40);
+      expect(oil.statusLabel, 'Belum perlu diganti');
     });
   });
 }

@@ -1,4 +1,3 @@
 {
-  "GROQ_API_KEY": "gsk_kunci_groq_anda_disini",
-  "GROQ_MODEL": "openai/gpt-oss-120b"
+  "CHAT_PROXY_URL": "https://motocare-chat.nama-anda.workers.dev/chat"
 }
