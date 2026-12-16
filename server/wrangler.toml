@@ -1,8 +1,8 @@
 name = "motocare-chat"
 main = "src/index.js"
-compatibility_date = "2026-12-17"
+compatibility_date = "2026-12-16"
 
 # Ganti id dengan hasil: npx wrangler kv namespace create RATE_LIMIT
 [[kv_namespaces]]
 binding = "RATE_LIMIT"
-id = "GANTI_DENGAN_ID_KV_ANDA"
+id = "fd8d036c222b44f392a51c0635630216"
