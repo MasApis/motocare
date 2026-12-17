@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motocare/core/chat_prompt_builder.dart';
 import 'package:motocare/core/vehicle_components.dart';
-import 'package:motocare/features/chatbot/data/chat_repository.dart';
+import 'package:motocare/features/chatbot/repositories/chat_repository.dart';
 
 const _endpoint = 'https://motocare-chat.contoh.workers.dev/chat';
 
@@ -27,85 +27,95 @@ Future<String> _send(
 
 void main() {
   group('GroqChatRepository Unit Tests', () {
-    test('Melempar ChatException ramah jika URL perantara belum diatur', () async {
-      final repo = GroqChatRepository(endpoint: '   ');
+    test(
+      'Melempar ChatException ramah jika URL perantara belum diatur',
+      () async {
+        final repo = GroqChatRepository(endpoint: '   ');
 
-      await expectLater(
-        _send(repo),
-        throwsA(
-          isA<ChatException>().having(
-            (e) => e.userFriendlyMessage,
-            'userFriendlyMessage',
-            contains('Layanan MotoAI belum siap'),
+        await expectLater(
+          _send(repo),
+          throwsA(
+            isA<ChatException>().having(
+              (e) => e.userFriendlyMessage,
+              'userFriendlyMessage',
+              contains('Layanan MotoAI belum siap'),
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
 
-    test('Mengirim ke URL perantara tanpa header Authorization dan tanpa kunci', () async {
-      final client = _ScriptedHttpClient(
-        responses: [
-          const _FakeResponseData(200, '{"reply":"Jawaban dari perantara"}'),
-        ],
-      );
-      final repo = GroqChatRepository(endpoint: _endpoint, httpClient: client);
-      final components = [
-        ComponentContextSummary.fromKm(
-          type: ComponentType.engineOil,
-          intervalKm: 2000,
-          lastServiceKm: 0,
+    test(
+      'Mengirim ke URL perantara tanpa header Authorization dan tanpa kunci',
+      () async {
+        final client = _ScriptedHttpClient(
+          responses: [
+            const _FakeResponseData(200, '{"reply":"Jawaban dari perantara"}'),
+          ],
+        );
+        final repo = GroqChatRepository(
+          endpoint: _endpoint,
+          httpClient: client,
+        );
+        final components = [
+          ComponentContextSummary.fromKm(
+            type: ComponentType.engineOil,
+            intervalKm: 2000,
+            lastServiceKm: 0,
+            currentKm: 1200,
+          ),
+        ];
+
+        final result = await repo.sendMessage(
+          vehicleName: 'Vario Harian',
+          brand: 'Honda',
+          model: 'Vario 160',
           currentKm: 1200,
-        ),
-      ];
+          components: components,
+          history: const [
+            (role: 'user', text: 'Halo'),
+            (role: 'assistant', text: 'Halo juga'),
+          ],
+          userMessage: 'Motor saya bunyi aneh',
+        );
 
-      final result = await repo.sendMessage(
-        vehicleName: 'Vario Harian',
-        brand: 'Honda',
-        model: 'Vario 160',
-        currentKm: 1200,
-        components: components,
-        history: const [
-          (role: 'user', text: 'Halo'),
-          (role: 'assistant', text: 'Halo juga'),
-        ],
-        userMessage: 'Motor saya bunyi aneh',
-      );
+        expect(result, 'Jawaban dari perantara');
+        expect(client.requestUri, Uri.parse(_endpoint));
+        final headers = client.lastHeaders.keys
+            .map((k) => k.toLowerCase())
+            .toList();
+        expect(headers, isNot(contains('authorization')));
+        expect(client.lastBody, isNot(contains('gsk_')));
+        expect(client.lastBody, isNot(contains('Authorization')));
 
-      expect(result, 'Jawaban dari perantara');
-      expect(client.requestUri, Uri.parse(_endpoint));
-      final headers =
-          client.lastHeaders.keys.map((k) => k.toLowerCase()).toList();
-      expect(headers, isNot(contains('authorization')));
-      expect(client.lastBody, isNot(contains('gsk_')));
-      expect(client.lastBody, isNot(contains('Authorization')));
+        final body = jsonDecode(client.lastBody) as Map<String, dynamic>;
+        expect(body['vehicle'], {
+          'name': 'Vario Harian',
+          'brand': 'Honda',
+          'model': 'Vario 160',
+          'currentKm': 1200,
+        });
+        expect(body['components'], [
+          {
+            'type': 'engine_oil',
+            'remainingKm': 800,
+            'healthPercent': 40,
+            'statusLabel': 'Belum perlu diganti',
+          },
+        ]);
 
-      final body = jsonDecode(client.lastBody) as Map<String, dynamic>;
-      expect(body['vehicle'], {
-        'name': 'Vario Harian',
-        'brand': 'Honda',
-        'model': 'Vario 160',
-        'currentKm': 1200,
-      });
-      expect(body['components'], [
-        {
-          'type': 'engine_oil',
-          'remainingKm': 800,
-          'healthPercent': 40,
-          'statusLabel': 'Belum perlu diganti',
-        },
-      ]);
-
-      final messages = body['messages'] as List<dynamic>;
-      expect(messages, hasLength(3));
-      expect(
-        messages.any((m) => (m as Map<String, dynamic>)['role'] == 'system'),
-        isFalse,
-      );
-      expect(messages.last, {
-        'role': 'user',
-        'content': 'Motor saya bunyi aneh',
-      });
-    });
+        final messages = body['messages'] as List<dynamic>;
+        expect(messages, hasLength(3));
+        expect(
+          messages.any((m) => (m as Map<String, dynamic>)['role'] == 'system'),
+          isFalse,
+        );
+        expect(messages.last, {
+          'role': 'user',
+          'content': 'Motor saya bunyi aneh',
+        });
+      },
+    );
 
     test('Mendukung payload dengan karakter Unicode (bullet •, emotikon) via utf8.encode', () async {
       final client = _ScriptedHttpClient(
@@ -130,17 +140,12 @@ void main() {
       );
       final repo = GroqChatRepository(endpoint: _endpoint, httpClient: client);
 
-      await expectLater(
-        _send(repo),
-        throwsA(isA<ChatException>()),
-      );
+      await expectLater(_send(repo), throwsA(isA<ChatException>()));
     });
 
     test('mengirim maksimal 10 pesan percakapan termasuk pesan baru', () async {
       final client = _ScriptedHttpClient(
-        responses: [
-          const _FakeResponseData(200, '{"reply":"Jawaban"}'),
-        ],
+        responses: [const _FakeResponseData(200, '{"reply":"Jawaban"}')],
       );
       final repo = GroqChatRepository(endpoint: _endpoint, httpClient: client);
       final history = [
@@ -155,13 +160,10 @@ void main() {
           .cast<Map<String, dynamic>>()
           .toList();
       expect(messages, hasLength(10));
-      expect(
-        messages.map((m) => m['content']).toList(),
-        [
-          for (var i = 3; i < 12; i++) 'Pesan $i',
-          'Pesan baru',
-        ],
-      );
+      expect(messages.map((m) => m['content']).toList(), [
+        for (var i = 3; i < 12; i++) 'Pesan $i',
+        'Pesan baru',
+      ]);
       expect(messages.where((m) => m['role'] == 'model'), isEmpty);
       expect(messages.any((m) => m['role'] == 'assistant'), isTrue);
       expect(messages.last, {'role': 'user', 'content': 'Pesan baru'});
@@ -195,7 +197,10 @@ void main() {
         final client = _ScriptedHttpClient(
           responses: [_FakeResponseData(c.status, c.body)],
         );
-        final repo = GroqChatRepository(endpoint: _endpoint, httpClient: client);
+        final repo = GroqChatRepository(
+          endpoint: _endpoint,
+          httpClient: client,
+        );
 
         await expectLater(
           _send(repo),
@@ -240,7 +245,7 @@ class _FakeResponseData {
 
 class _ScriptedHttpClient implements HttpClient {
   _ScriptedHttpClient({required List<_FakeResponseData> responses, this.error})
-      : _responses = [...responses];
+    : _responses = [...responses];
 
   final List<_FakeResponseData> _responses;
   final Object? error;
@@ -273,7 +278,7 @@ class _ScriptedHttpClientRequest implements HttpClientRequest {
   _ScriptedHttpClientRequest({required this.onClose});
 
   final HttpClientResponse Function(Map<String, String> headers, String body)
-      onClose;
+  onClose;
   final List<int> _bytes = [];
   final _FakeHttpHeaders _headers = _FakeHttpHeaders();
 

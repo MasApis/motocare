@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:motocare/core/report_calculator.dart';
-import 'package:motocare/features/service/data/models/service_record_model.dart';
+import 'package:motocare/features/service/models/service_record_model.dart';
 
 import 'package:motocare/core/service_calculator.dart';
 

@@ -11,14 +11,28 @@ MotoCare menggunakan basis data NoSQL Cloud Firestore dengan struktur hierarki s
 ```mermaid
 erDiagram
     USER ||--o{ VEHICLE : "memiliki (1:N)"
+    USER ||--o| ADMIN : "bisa ditandai admin (1:0..1)"
     VEHICLE ||--|{ VEHICLE_COMPONENT : "memiliki 3 (1:3)"
     VEHICLE ||--o{ ODOMETER_LOG : "mencatat log (1:N)"
     VEHICLE ||--o{ SERVICE_RECORD : "mencatat riwayat (1:N)"
     SERVICE_RECORD ||--|{ SERVICE_ITEM : "memuat item (1:N)"
 
     USER {
-        string uid PK "ID unik Firebase Authentication (parent path, tidak disimpan di Firestore)"
-        string email "Dibaca dari Firebase Authentication, tidak disimpan di Firestore"
+        string uid PK "ID unik Firebase Authentication (ID dokumen)"
+        string email "Salinan email dari Firebase Authentication"
+        string displayName "Nama tampilan, 2-40 karakter"
+        boolean notificationsEnabled "Pengingat servis aktif (bawaan true)"
+        timestamp createdAt "Pertama kali profil dibuat"
+        timestamp lastLoginAt "Terakhir membuka aplikasi"
+        boolean firstMotorSetupPending "Opsional, penanda setup motor pertama"
+        boolean disabled "Hanya ditulis admin"
+        string disabledBy "UID admin yang mengubah status"
+        timestamp disabledAt "Waktu status diubah"
+    }
+
+    ADMIN {
+        string uid PK "Sama dengan uid USER; dibuat manual di Firebase Console"
+        string role "Bebas, mis. admin"
     }
 
     VEHICLE {
@@ -74,7 +88,8 @@ erDiagram
 Di Cloud Firestore, hubungan antar-tabel diimplementasikan melalui struktur subkoleksi bersarang (*nested subcollections*) sebagai berikut:
 
 ```text
-users/{uid}                                            [Dokumen Pengguna]
+admins/{uid}                                           [Penanda Admin, dibuat manual]
+users/{uid}                                            [Dokumen Pengguna / Profil]
   └─ vehicles/{vehicleId}                              [Koleksi Motor Pengguna]
        ├─ components/{type}                            [Subkoleksi Komponen (3 dokumen)]
        ├─ odometerLogs/{id}                            [Subkoleksi Log Odometer]
@@ -87,10 +102,15 @@ users/{uid}                                            [Dokumen Pengguna]
 ## 3. Kamus Data & Spesifikasi Entitas
 
 ### 3.1 Entitas `USER` (Pengguna)
-Identitas pemilik akun dikelola sepenuhnya oleh Firebase Authentication (email + kata sandi). Aplikasi **tidak menulis dokumen** `users/{uid}`; dokumen itu hanya dipakai sebagai *parent path* untuk subkoleksi motor, sehingga di Firestore ia bisa tampak sebagai dokumen kosong.
-- **Path Firestore:** `users/{uid}` (tanpa field yang ditulis aplikasi)
+Login dikelola Firebase Authentication (email + kata sandi). Sejak F9, aplikasi menyimpan profil di `users/{uid}` setiap kali pengguna membuka aplikasi (email, lastLoginAt; displayName dan createdAt bila belum ada).
+- **Path Firestore:** `users/{uid}`
 - **Primary Key:** `uid` (string, sama dengan `FirebaseAuth.currentUser.uid`)
-- **Field yang tersedia di aplikasi:** `uid` dan `email` dibaca dari Firebase Authentication, tidak disimpan ke Firestore.
+- **Field milik pengguna (F9):** `email`, `displayName`, `notificationsEnabled`, `createdAt`, `lastLoginAt`, `firstMotorSetupPending`.
+- **Field khusus admin (F10):** `disabled`, `disabledBy`, `disabledAt`. Pemilik tidak bisa mengubahnya. Jika `disabled == true`, akses ke motor dan sub-koleksinya ditolak rules.
+
+### 3.1a Entitas `ADMIN`
+- **Path Firestore:** `admins/{uid}`; dokumen dibuat manual di Firebase Console, tidak bisa ditulis dari aplikasi.
+- Admin boleh membaca semua profil `users/{uid}` dan mengubah status `disabled*` akun lain, tetapi **tidak** bisa membaca data motor pengguna lain.
 
 ---
 

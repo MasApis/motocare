@@ -7,15 +7,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:motocare/core/chat_prompt_builder.dart';
 import 'package:motocare/core/connection_checker.dart';
-import 'package:motocare/features/auth/providers/auth_providers.dart';
-import 'package:motocare/features/chatbot/data/chat_repository.dart';
-import 'package:motocare/features/chatbot/providers/chat_providers.dart';
-import 'package:motocare/features/chatbot/providers/connection_providers.dart';
-import 'package:motocare/features/chatbot/ui/chat_screen.dart';
+import 'package:motocare/features/auth/viewmodels/auth_providers.dart';
+import 'package:motocare/features/chatbot/repositories/chat_repository.dart';
+import 'package:motocare/features/chatbot/viewmodels/chat_providers.dart';
+import 'package:motocare/features/chatbot/viewmodels/connection_providers.dart';
+import 'package:motocare/features/chatbot/views/chat_screen.dart';
 
 /// Fake ChatRepository untuk pengujian widget
 class FakeChatRepository implements ChatRepository {
-  FakeChatRepository({this.shouldThrow = false, this.reply = 'Kemungkinan penyebab: CVT mungkin kotor.'});
+  FakeChatRepository({
+    this.shouldThrow = false,
+    this.reply = 'Kemungkinan penyebab: CVT mungkin kotor.',
+  });
 
   bool shouldThrow;
   String reply;
@@ -49,13 +52,13 @@ void main() {
   /// Pemeriksa koneksi palsu agar widget test tidak benar-benar
   /// melakukan DNS lookup ke internet.
   ConnectionChecker fakeChecker({required bool online}) => ConnectionChecker(
-        lookup: (host) async => online
-            ? [InternetAddress('127.0.0.1')]
-            : <InternetAddress>[],
-      );
+    lookup: (host) async =>
+        online ? [InternetAddress('127.0.0.1')] : <InternetAddress>[],
+  );
 
-  testWidgets('ChatScreen menampilkan empty state dan contoh pertanyaan awal',
-      (WidgetTester tester) async {
+  testWidgets('ChatScreen menampilkan empty state dan contoh pertanyaan awal', (
+    WidgetTester tester,
+  ) async {
     final fakeRepo = FakeChatRepository();
 
     await tester.pumpWidget(
@@ -67,9 +70,7 @@ void main() {
             fakeChecker(online: true),
           ),
         ],
-        child: const MaterialApp(
-          home: ChatScreen(),
-        ),
+        child: const MaterialApp(home: ChatScreen()),
       ),
     );
 
@@ -80,138 +81,144 @@ void main() {
     expect(find.byType(TextField), findsOneWidget);
   });
 
-  testWidgets('Mengirim pertanyaan menampilkan bubble user dan balasan AI beserta disclaimer',
-      (WidgetTester tester) async {
-    final fakeRepo = FakeChatRepository();
+  testWidgets(
+    'Mengirim pertanyaan menampilkan bubble user dan balasan AI beserta disclaimer',
+    (WidgetTester tester) async {
+      final fakeRepo = FakeChatRepository();
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          chatRepositoryProvider.overrideWithValue(fakeRepo),
-          authStateProvider.overrideWith((ref) => Stream.value(null)),
-          connectionCheckerProvider.overrideWithValue(
-            fakeChecker(online: true),
-          ),
-        ],
-        child: const MaterialApp(
-          home: ChatScreen(),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            chatRepositoryProvider.overrideWithValue(fakeRepo),
+            authStateProvider.overrideWith((ref) => Stream.value(null)),
+            connectionCheckerProvider.overrideWithValue(
+              fakeChecker(online: true),
+            ),
+          ],
+          child: const MaterialApp(home: ChatScreen()),
         ),
-      ),
-    );
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    final inputFinder = find.byType(TextField);
-    await tester.enterText(inputFinder, 'Tarikan motor saya berat');
-    await tester.pump();
+      final inputFinder = find.byType(TextField);
+      await tester.enterText(inputFinder, 'Tarikan motor saya berat');
+      await tester.pump();
 
-    // Tekan kirim
-    final sendButtonFinder = find.byTooltip('Kirim Pertanyaan');
-    expect(sendButtonFinder, findsOneWidget);
-    await tester.tap(sendButtonFinder);
+      // Tekan kirim
+      final sendButtonFinder = find.byTooltip('Kirim Pertanyaan');
+      expect(sendButtonFinder, findsOneWidget);
+      await tester.tap(sendButtonFinder);
 
-    // Pump untuk state loading
-    await tester.pump();
-    expect(find.text('Tarikan motor saya berat'), findsOneWidget);
+      // Pump untuk state loading
+      await tester.pump();
+      expect(find.text('Tarikan motor saya berat'), findsOneWidget);
 
-    // Pump dan settle untuk menerima respon AI
-    await tester.pumpAndSettle();
+      // Pump dan settle untuk menerima respon AI
+      await tester.pumpAndSettle();
 
-    // Verifikasi bubble AI dan disclaimer
-    expect(find.text('Kemungkinan penyebab: CVT mungkin kotor.'), findsOneWidget);
-    expect(find.text('Analisis MotoAI'), findsOneWidget);
-    expect(find.text(ChatPromptBuilder.disclaimerText), findsOneWidget);
-  });
+      // Verifikasi bubble AI dan disclaimer
+      expect(
+        find.text('Kemungkinan penyebab: CVT mungkin kotor.'),
+        findsOneWidget,
+      );
+      expect(find.text('Analisis MotoAI'), findsOneWidget);
+      expect(find.text(ChatPromptBuilder.disclaimerText), findsOneWidget);
+    },
+  );
 
-  testWidgets('Menampilkan bubble pesan error ramah saat terjadi kendala jaringan',
-      (WidgetTester tester) async {
-    final fakeRepo = FakeChatRepository(shouldThrow: true);
+  testWidgets(
+    'Menampilkan bubble pesan error ramah saat terjadi kendala jaringan',
+    (WidgetTester tester) async {
+      final fakeRepo = FakeChatRepository(shouldThrow: true);
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          chatRepositoryProvider.overrideWithValue(fakeRepo),
-          authStateProvider.overrideWith((ref) => Stream.value(null)),
-          connectionCheckerProvider.overrideWithValue(
-            fakeChecker(online: true),
-          ),
-        ],
-        child: const MaterialApp(
-          home: ChatScreen(),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            chatRepositoryProvider.overrideWithValue(fakeRepo),
+            authStateProvider.overrideWith((ref) => Stream.value(null)),
+            connectionCheckerProvider.overrideWithValue(
+              fakeChecker(online: true),
+            ),
+          ],
+          child: const MaterialApp(home: ChatScreen()),
         ),
-      ),
-    );
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    final inputFinder = find.byType(TextField);
-    await tester.enterText(inputFinder, 'Kenapa motor mati mendadak?');
-    await tester.pump();
+      final inputFinder = find.byType(TextField);
+      await tester.enterText(inputFinder, 'Kenapa motor mati mendadak?');
+      await tester.pump();
 
-    final sendButtonFinder = find.byTooltip('Kirim Pertanyaan');
-    await tester.tap(sendButtonFinder);
-    await tester.pumpAndSettle();
+      final sendButtonFinder = find.byTooltip('Kirim Pertanyaan');
+      await tester.tap(sendButtonFinder);
+      await tester.pumpAndSettle();
 
-    expect(find.text('MotoAI belum bisa membalas'), findsOneWidget);
-    expect(
-      find.text('Koneksi internet terputus. Mohon periksa sambungan internet Anda dan coba lagi.'),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('Tombol kirim nonaktif saat input kosong dan tombol refresh membersihkan riwayat obrolan',
-      (WidgetTester tester) async {
-    final fakeRepo = FakeChatRepository();
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          chatRepositoryProvider.overrideWithValue(fakeRepo),
-          authStateProvider.overrideWith((ref) => Stream.value(null)),
-          connectionCheckerProvider.overrideWithValue(
-            fakeChecker(online: true),
-          ),
-        ],
-        child: const MaterialApp(
-          home: ChatScreen(),
+      expect(find.text('MotoAI belum bisa membalas'), findsOneWidget);
+      expect(
+        find.text(
+          'Koneksi internet terputus. Mohon periksa sambungan internet Anda dan coba lagi.',
         ),
-      ),
-    );
+        findsOneWidget,
+      );
+    },
+  );
 
-    await tester.pumpAndSettle();
+  testWidgets(
+    'Tombol kirim nonaktif saat input kosong dan tombol refresh membersihkan riwayat obrolan',
+    (WidgetTester tester) async {
+      final fakeRepo = FakeChatRepository();
 
-    // Tombol kirim nonaktif saat input kosong
-    final sendButtonFinder = find.widgetWithIcon(IconButton, Symbols.send);
-    final iconButton = tester.widget<IconButton>(sendButtonFinder);
-    expect(iconButton.onPressed, isNull);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            chatRepositoryProvider.overrideWithValue(fakeRepo),
+            authStateProvider.overrideWith((ref) => Stream.value(null)),
+            connectionCheckerProvider.overrideWithValue(
+              fakeChecker(online: true),
+            ),
+          ],
+          child: const MaterialApp(home: ChatScreen()),
+        ),
+      );
 
-    // Ketik pesan dan kirim
-    final inputFinder = find.byType(TextField);
-    await tester.enterText(inputFinder, 'V-belt bunyi decit');
-    await tester.pump();
+      await tester.pumpAndSettle();
 
-    final activeIconButton = tester.widget<IconButton>(sendButtonFinder);
-    expect(activeIconButton.onPressed, isNotNull);
+      // Tombol kirim nonaktif saat input kosong
+      final sendButtonFinder = find.widgetWithIcon(IconButton, Symbols.send);
+      final iconButton = tester.widget<IconButton>(sendButtonFinder);
+      expect(iconButton.onPressed, isNull);
 
-    await tester.tap(sendButtonFinder);
-    await tester.pumpAndSettle();
+      // Ketik pesan dan kirim
+      final inputFinder = find.byType(TextField);
+      await tester.enterText(inputFinder, 'V-belt bunyi decit');
+      await tester.pump();
 
-    // Pesan muncul dan tombol refresh/mulai obrolan baru terlihat
-    expect(find.text('V-belt bunyi decit'), findsOneWidget);
-    final refreshButtonFinder = find.byTooltip('Mulai Obrolan Baru');
-    expect(refreshButtonFinder, findsOneWidget);
+      final activeIconButton = tester.widget<IconButton>(sendButtonFinder);
+      expect(activeIconButton.onPressed, isNotNull);
 
-    // Tekan tombol refresh
-    await tester.tap(refreshButtonFinder);
-    await tester.pumpAndSettle();
+      await tester.tap(sendButtonFinder);
+      await tester.pumpAndSettle();
 
-    // Riwayat kembali kosong (empty state)
-    expect(find.text('Selamat Datang di MotoAI!'), findsOneWidget);
-    expect(find.text('V-belt bunyi decit'), findsNothing);
-  });
+      // Pesan muncul dan tombol refresh/mulai obrolan baru terlihat
+      expect(find.text('V-belt bunyi decit'), findsOneWidget);
+      final refreshButtonFinder = find.byTooltip('Mulai Obrolan Baru');
+      expect(refreshButtonFinder, findsOneWidget);
 
-  testWidgets('Tombol refresh nonaktif saat menunggu jawaban AI',
-      (WidgetTester tester) async {
+      // Tekan tombol refresh
+      await tester.tap(refreshButtonFinder);
+      await tester.pumpAndSettle();
+
+      // Riwayat kembali kosong (empty state)
+      expect(find.text('Selamat Datang di MotoAI!'), findsOneWidget);
+      expect(find.text('V-belt bunyi decit'), findsNothing);
+    },
+  );
+
+  testWidgets('Tombol refresh nonaktif saat menunggu jawaban AI', (
+    WidgetTester tester,
+  ) async {
     final fakeRepo = FakeChatRepository()..completer = Completer<String>();
 
     await tester.pumpWidget(
@@ -223,9 +230,7 @@ void main() {
             fakeChecker(online: true),
           ),
         ],
-        child: const MaterialApp(
-          home: ChatScreen(),
-        ),
+        child: const MaterialApp(home: ChatScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -244,8 +249,9 @@ void main() {
     expect(tester.widget<IconButton>(refreshFinder).onPressed, isNotNull);
   });
 
-  testWidgets('Ketuk dua kali kartu contoh hanya mengirim satu permintaan',
-      (WidgetTester tester) async {
+  testWidgets('Ketuk dua kali kartu contoh hanya mengirim satu permintaan', (
+    WidgetTester tester,
+  ) async {
     final fakeRepo = FakeChatRepository()..completer = Completer<String>();
 
     await tester.pumpWidget(
@@ -257,9 +263,7 @@ void main() {
             fakeChecker(online: true),
           ),
         ],
-        child: const MaterialApp(
-          home: ChatScreen(),
-        ),
+        child: const MaterialApp(home: ChatScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -277,56 +281,59 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('Badge berubah menjadi Internet terputus saat jaringan tidak tersedia',
-      (WidgetTester tester) async {
-    final fakeRepo = FakeChatRepository();
+  testWidgets(
+    'Titik status abu-abu dan teks Offline saat jaringan tidak tersedia',
+    (WidgetTester tester) async {
+      final fakeRepo = FakeChatRepository();
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          chatRepositoryProvider.overrideWithValue(fakeRepo),
-          authStateProvider.overrideWith((ref) => Stream.value(null)),
-          connectionCheckerProvider.overrideWithValue(
-            fakeChecker(online: false),
-          ),
-        ],
-        child: const MaterialApp(
-          home: ChatScreen(),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            chatRepositoryProvider.overrideWithValue(fakeRepo),
+            authStateProvider.overrideWith((ref) => Stream.value(null)),
+            connectionCheckerProvider.overrideWithValue(
+              fakeChecker(online: false),
+            ),
+          ],
+          child: const MaterialApp(home: ChatScreen()),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Internet terputus'), findsOneWidget);
-    expect(find.text('Internet tersambung'), findsNothing);
-  });
+      expect(find.byTooltip('MotoAI offline'), findsOneWidget);
+      // Status tidak hanya lewat warna: ada teks Offline.
+      expect(find.text('Offline · periksa internet'), findsOneWidget);
+    },
+  );
 
-  testWidgets('Badge berubah menjadi Internet tersambung saat jaringan tersedia',
-      (WidgetTester tester) async {
-    final fakeRepo = FakeChatRepository();
+  testWidgets(
+    'Titik hijau tanpa tulisan Internet tersambung saat jaringan tersedia',
+    (WidgetTester tester) async {
+      final fakeRepo = FakeChatRepository();
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          chatRepositoryProvider.overrideWithValue(fakeRepo),
-          authStateProvider.overrideWith((ref) => Stream.value(null)),
-          connectionCheckerProvider.overrideWithValue(
-            fakeChecker(online: true),
-          ),
-        ],
-        child: const MaterialApp(
-          home: ChatScreen(),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            chatRepositoryProvider.overrideWithValue(fakeRepo),
+            authStateProvider.overrideWith((ref) => Stream.value(null)),
+            connectionCheckerProvider.overrideWithValue(
+              fakeChecker(online: true),
+            ),
+          ],
+          child: const MaterialApp(home: ChatScreen()),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Internet tersambung'), findsOneWidget);
-    expect(find.text('Internet terputus'), findsNothing);
-  });
+      expect(find.byTooltip('MotoAI online'), findsOneWidget);
+      expect(find.textContaining('Internet tersambung'), findsNothing);
+      expect(find.textContaining('Offline'), findsNothing);
+    },
+  );
 
-  testWidgets('Layar chat langsung siap tanpa teks kunci API',
-      (WidgetTester tester) async {
+  testWidgets('Layar chat langsung siap tanpa teks kunci API', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -336,9 +343,7 @@ void main() {
             fakeChecker(online: true),
           ),
         ],
-        child: const MaterialApp(
-          home: ChatScreen(),
-        ),
+        child: const MaterialApp(home: ChatScreen()),
       ),
     );
     await tester.pumpAndSettle();

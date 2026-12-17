@@ -7,24 +7,69 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Hanya pemilik uid yang bisa membaca dan menulis datanya
-    match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    function signedIn() {
+      return request.auth != null;
+    }
 
-      // Sub-koleksi vehicles dan semua sub-koleksinya
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Admin ditandai manual lewat Firebase Console: dokumen admins/{uid}.
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Akun belum dinonaktifkan admin. Dokumen profil lama yang belum ada
+    // dianggap aktif.
+    function isActive(uid) {
+      let path = /databases/$(database)/documents/users/$(uid);
+      return !exists(path) || get(path).data.get('disabled', false) != true;
+    }
+
+    // Field yang hanya boleh diubah admin.
+    function adminFields() {
+      return ['disabled', 'disabledBy', 'disabledAt'];
+    }
+
+    // Daftar admin: pemilik boleh membaca miliknya sendiri (untuk cek peran).
+    // Tidak ada yang bisa menulis dari aplikasi.
+    match /admins/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    match /users/{uid} {
+      // Pemilik membaca profilnya; admin membaca semua profil (daftar pengguna).
+      allow read: if isOwner(uid) || isAdmin();
+
+      // Pemilik membuat/mengubah profilnya, tetapi tidak boleh menyentuh
+      // field status yang diatur admin.
+      allow create: if isOwner(uid)
+        && !request.resource.data.keys().hasAny(adminFields());
+      allow update: if isOwner(uid)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(adminFields());
+      allow delete: if isOwner(uid) && isActive(uid);
+
+      // Admin hanya boleh mengubah status akun orang lain.
+      allow update: if isAdmin() && request.auth.uid != uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(adminFields());
+
+      // Data motor: hanya pemilik yang aktif. Admin tidak bisa membaca data motor.
       match /vehicles/{vehicleId} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
+        allow read, write: if isOwner(uid) && isActive(uid);
 
         match /components/{componentId} {
-          allow read, write: if request.auth != null && request.auth.uid == uid;
+          allow read, write: if isOwner(uid) && isActive(uid);
         }
 
         match /odometerLogs/{logId} {
-          allow read, write: if request.auth != null && request.auth.uid == uid;
+          allow read, write: if isOwner(uid) && isActive(uid);
         }
 
         match /serviceRecords/{recordId} {
-          allow read, write: if request.auth != null && request.auth.uid == uid;
+          allow read, write: if isOwner(uid) && isActive(uid);
         }
       }
     }

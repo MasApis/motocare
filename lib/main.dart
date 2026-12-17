@@ -7,15 +7,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
-import 'features/auth/providers/auth_providers.dart';
-import 'features/auth/ui/login_screen.dart';
-import 'features/chatbot/ui/chat_screen.dart';
-import 'features/dashboard/ui/dashboard_screen.dart';
-import 'features/notifications/data/notification_service.dart';
-import 'features/reports/ui/monthly_report_screen.dart';
-import 'features/service/ui/service_form_screen.dart';
-import 'features/service/ui/service_history_screen.dart';
-import 'features/vehicles/ui/vehicle_form_screen.dart';
+import 'features/admin/views/admin_users_screen.dart';
+import 'features/auth/viewmodels/auth_providers.dart';
+import 'features/auth/views/login_screen.dart';
+import 'features/chatbot/views/chat_screen.dart';
+import 'features/dashboard/views/dashboard_screen.dart';
+import 'features/notifications/services/notification_service.dart';
+import 'features/profile/viewmodels/profile_providers.dart';
+import 'features/profile/views/disabled_account_screen.dart';
+import 'features/profile/views/profile_screen.dart';
+import 'features/reports/views/monthly_report_screen.dart';
+import 'features/service/views/service_form_screen.dart';
+import 'features/service/views/service_history_screen.dart';
+import 'features/vehicles/views/vehicle_form_screen.dart';
 import 'firebase_options.dart';
 import 'shared/theme/app_theme.dart';
 
@@ -130,6 +134,16 @@ class MotoCareApp extends ConsumerWidget {
               const MonthlyReportScreen(),
         ),
         GoRoute(
+          path: '/profile',
+          builder: (BuildContext context, GoRouterState state) =>
+              const ProfileScreen(),
+        ),
+        GoRoute(
+          path: '/admin',
+          builder: (BuildContext context, GoRouterState state) =>
+              const AdminUsersScreen(),
+        ),
+        GoRoute(
           path: '/chat',
           builder: (BuildContext context, GoRouterState state) =>
               const ChatScreen(showBackButton: true),
@@ -147,6 +161,12 @@ class _AccountHome extends ConsumerWidget {
     final user = ref.watch(authStateProvider).asData?.value;
     if (user == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    // Lengkapi dokumen profil (email, nama) sekali per akun.
+    ref.watch(profileBootstrapProvider(user));
+    // Akun yang dinonaktifkan admin tidak bisa membuka Beranda.
+    if (ref.watch(currentProfileProvider).asData?.value?.disabled == true) {
+      return const DisabledAccountScreen();
     }
     final setup = firstMotorSetupProvider(user);
     return ref

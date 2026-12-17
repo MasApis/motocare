@@ -4,8 +4,8 @@ cd /d "%~dp0.."
 echo === Membuka file halaman aplikasi di VS Code ===
 call code -r -g lib/main.dart:88
 call code -r -g lib/shared/widgets/app_bottom_nav_bar.dart:37
-call code -r -g lib/features/dashboard/ui/dashboard_screen.dart:36
-call code -r -g lib/features/odometer/ui/update_odometer_dialog.dart:18
+call code -r -g lib/features/dashboard/views/dashboard_screen.dart:36
+call code -r -g lib/features/odometer/views/update_odometer_dialog.dart:18
 call "%~dp0_hp.bat" || exit /b 1
 echo.
 echo === Menjalankan MotoCare di HP ===

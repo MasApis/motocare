@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:motocare/features/notifications/providers/notification_providers.dart';
-import 'package:motocare/features/notifications/ui/notification_permission_banner.dart';
+import 'package:motocare/features/notifications/viewmodels/notification_providers.dart';
+import 'package:motocare/features/notifications/views/notification_permission_banner.dart';
 
 void main() {
   testWidgets('NotificationPermissionBanner tampil saat izin notifikasi belum diberikan', (tester) async {

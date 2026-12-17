@@ -376,15 +376,17 @@ Kalau sebuah layar tidak ada di `docs/design/`, atau desainnya bertentangan deng
 
 ```
 lib/core/                  fungsi murni + perhitungan (wajib punya unit test)
-lib/features/<fitur>/data       repository & model
-lib/features/<fitur>/providers  provider Riverpod
-lib/features/<fitur>/ui         widget & halaman
+lib/features/<fitur>/models        kelas data (model)
+lib/features/<fitur>/services      penyimpanan HP, notifikasi, PDF
+lib/features/<fitur>/repositories  baca/tulis Firestore & API
+lib/features/<fitur>/viewmodels    state layar (provider Riverpod)
+lib/features/<fitur>/views         widget & halaman
 lib/shared/                tema dan widget bersama
 ```
 
 **Aturan yang paling sering dilanggar**
 
-- **Widget tidak boleh memanggil Firestore langsung.** Selalu lewat provider → repository.
+- **Widget tidak boleh memanggil Firestore langsung.** Selalu lewat viewmodel → repository.
 - **Rumus perhitungan hanya di `lib/core/`.** Persen, warna status, rata-rata km/hari, tanggal zona merah. Jangan disalin ke widget.
 - **Warna dan ukuran hanya di `lib/shared/`.** Jangan tulis `Color(0xFF...)` di dalam widget.
 - **Uang disimpan sebagai integer rupiah**, bukan `double`, bukan string.

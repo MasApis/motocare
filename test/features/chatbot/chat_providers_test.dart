@@ -5,13 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motocare/core/chat_prompt_builder.dart';
 import 'package:motocare/core/vehicle_components.dart';
-import 'package:motocare/features/auth/providers/auth_providers.dart';
-import 'package:motocare/features/chatbot/data/chat_repository.dart';
-import 'package:motocare/features/chatbot/data/models/chat_message_model.dart';
-import 'package:motocare/features/chatbot/providers/chat_providers.dart';
-import 'package:motocare/features/vehicles/data/models/vehicle_component_model.dart';
-import 'package:motocare/features/vehicles/data/models/vehicle_model.dart';
-import 'package:motocare/features/vehicles/providers/vehicle_providers.dart';
+import 'package:motocare/features/auth/viewmodels/auth_providers.dart';
+import 'package:motocare/features/chatbot/repositories/chat_repository.dart';
+import 'package:motocare/features/chatbot/models/chat_message_model.dart';
+import 'package:motocare/features/chatbot/viewmodels/chat_providers.dart';
+import 'package:motocare/features/vehicles/models/vehicle_component_model.dart';
+import 'package:motocare/features/vehicles/models/vehicle_model.dart';
+import 'package:motocare/features/vehicles/viewmodels/vehicle_providers.dart';
 
 class _FakeUser implements User {
   _FakeUser(this.uid);
@@ -132,86 +132,92 @@ void main() {
       expect(container.read(chatNotifierProvider).isLoading, isFalse);
     });
 
-    test('mengirim pesan sukses dan menulis peran user/assistant langsung',
-        () async {
-      final authController = StreamController<User?>();
-      addTearDown(authController.close);
-      final repo = _FakeChatRepository();
-      final container = ProviderContainer(
-        overrides: [
-          authStateProvider.overrideWith((ref) => authController.stream),
-          chatRepositoryProvider.overrideWithValue(repo),
-          selectedVehicleProvider.overrideWithValue(null),
-        ],
-      );
-      addTearDown(container.dispose);
+    test(
+      'mengirim pesan sukses dan menulis peran user/assistant langsung',
+      () async {
+        final authController = StreamController<User?>();
+        addTearDown(authController.close);
+        final repo = _FakeChatRepository();
+        final container = ProviderContainer(
+          overrides: [
+            authStateProvider.overrideWith((ref) => authController.stream),
+            chatRepositoryProvider.overrideWithValue(repo),
+            selectedVehicleProvider.overrideWithValue(null),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      final authSub = container.listen(authStateProvider, (_, _) {});
-      addTearDown(authSub.close);
+        final authSub = container.listen(authStateProvider, (_, _) {});
+        addTearDown(authSub.close);
 
-      authController.add(_FakeUser('uid-a'));
-      await Future<void>.delayed(Duration.zero);
+        authController.add(_FakeUser('uid-a'));
+        await Future<void>.delayed(Duration.zero);
 
-      final notifier = container.read(chatNotifierProvider.notifier);
-      await notifier.sendMessage('Pertama');
+        final notifier = container.read(chatNotifierProvider.notifier);
+        await notifier.sendMessage('Pertama');
 
-      final state = container.read(chatNotifierProvider);
-      expect(state.messages, hasLength(2));
-      expect(state.messages.first.isUser, isTrue);
-      expect(state.messages.first.text, 'Pertama');
-      expect(state.messages.last.isUser, isFalse);
-      expect(state.messages.last.text, 'Jawaban AI');
-      expect(state.messages.last.status, ChatMessageStatus.sent);
-      expect(state.isLoading, isFalse);
-      expect(repo.lastHistory, isEmpty);
+        final state = container.read(chatNotifierProvider);
+        expect(state.messages, hasLength(2));
+        expect(state.messages.first.isUser, isTrue);
+        expect(state.messages.first.text, 'Pertama');
+        expect(state.messages.last.isUser, isFalse);
+        expect(state.messages.last.text, 'Jawaban AI');
+        expect(state.messages.last.status, ChatMessageStatus.sent);
+        expect(state.isLoading, isFalse);
+        expect(repo.lastHistory, isEmpty);
 
-      await notifier.sendMessage('Kedua');
+        await notifier.sendMessage('Kedua');
 
-      expect(
-        repo.lastHistory!.map((m) => m.role).toList(),
-        ['user', 'assistant'],
-      );
-      expect(
-        repo.lastHistory!.map((m) => m.text).toList(),
-        ['Pertama', 'Jawaban AI'],
-      );
-    });
+        expect(repo.lastHistory!.map((m) => m.role).toList(), [
+          'user',
+          'assistant',
+        ]);
+        expect(repo.lastHistory!.map((m) => m.text).toList(), [
+          'Pertama',
+          'Jawaban AI',
+        ]);
+      },
+    );
 
-    test('menampilkan pesan error ramah saat repository melempar ChatException',
-        () async {
-      final authController = StreamController<User?>();
-      addTearDown(authController.close);
-      final repo = _FakeChatRepository()
-        ..exception = const ChatException('Kuota gratis tercapai, coba lagi nanti.');
-      final container = ProviderContainer(
-        overrides: [
-          authStateProvider.overrideWith((ref) => authController.stream),
-          chatRepositoryProvider.overrideWithValue(repo),
-          selectedVehicleProvider.overrideWithValue(null),
-        ],
-      );
-      addTearDown(container.dispose);
+    test(
+      'menampilkan pesan error ramah saat repository melempar ChatException',
+      () async {
+        final authController = StreamController<User?>();
+        addTearDown(authController.close);
+        final repo = _FakeChatRepository()
+          ..exception = const ChatException(
+            'Kuota gratis tercapai, coba lagi nanti.',
+          );
+        final container = ProviderContainer(
+          overrides: [
+            authStateProvider.overrideWith((ref) => authController.stream),
+            chatRepositoryProvider.overrideWithValue(repo),
+            selectedVehicleProvider.overrideWithValue(null),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      final authSub = container.listen(authStateProvider, (_, _) {});
-      addTearDown(authSub.close);
+        final authSub = container.listen(authStateProvider, (_, _) {});
+        addTearDown(authSub.close);
 
-      authController.add(_FakeUser('uid-a'));
-      await Future<void>.delayed(Duration.zero);
+        authController.add(_FakeUser('uid-a'));
+        await Future<void>.delayed(Duration.zero);
 
-      await container
-          .read(chatNotifierProvider.notifier)
-          .sendMessage('Motor mati mendadak');
+        await container
+            .read(chatNotifierProvider.notifier)
+            .sendMessage('Motor mati mendadak');
 
-      final state = container.read(chatNotifierProvider);
-      expect(state.isLoading, isFalse);
-      expect(state.messages, hasLength(2));
-      expect(state.messages.last.isUser, isFalse);
-      expect(state.messages.last.status, ChatMessageStatus.error);
-      expect(
-        state.messages.last.text,
-        'Kuota gratis tercapai, coba lagi nanti.',
-      );
-    });
+        final state = container.read(chatNotifierProvider);
+        expect(state.isLoading, isFalse);
+        expect(state.messages, hasLength(2));
+        expect(state.messages.last.isUser, isFalse);
+        expect(state.messages.last.status, ChatMessageStatus.error);
+        expect(
+          state.messages.last.text,
+          'Kuota gratis tercapai, coba lagi nanti.',
+        );
+      },
+    );
 
     test('hapus riwayat saat memuat membuang jawaban yang terlambat', () async {
       final authController = StreamController<User?>();

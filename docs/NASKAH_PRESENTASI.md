@@ -37,10 +37,10 @@ Tanda **[TUNJUK]** artinya arahkan kursor atau sorot baris itu di VS Code sambil
 > Di [baris 75](../lib/main.dart#L75) ada fungsi `redirect`. Pengguna yang belum login otomatis diarahkan ke halaman login.
 >
 > Perpindahan halaman memakai menu bawah.
-> **[TUNJUK]** [lib/shared/widgets/app_bottom_nav_bar.dart baris 37](../lib/shared/widgets/app_bottom_nav_bar.dart#L37): menu Beranda, Catat, Laporan, Chat AI, dan Riwayat. Menu ini dipasang di Beranda pada [dashboard_screen.dart baris 368](../lib/features/dashboard/ui/dashboard_screen.dart#L368).
+> **[TUNJUK]** [lib/shared/widgets/app_bottom_nav_bar.dart baris 37](../lib/shared/widgets/app_bottom_nav_bar.dart#L37): menu Beranda, Catat, Laporan, Chat AI, dan Riwayat. Menu ini dipasang di Beranda pada [dashboard_screen.dart baris 368](../lib/features/dashboard/views/dashboard_screen.dart#L368).
 >
 > Lalu kami buka setiap halaman di HP. **[Tunjukkan HP: buka Beranda → Perbarui KM → Catat → Laporan → Chat AI → Riwayat.]**
-> Halaman Beranda dibangun oleh kelas `DashboardScreen` di [dashboard_screen.dart baris 36](../lib/features/dashboard/ui/dashboard_screen.dart#L36). Dialog Perbarui KM ada di kelas `UpdateOdometerDialog` di [update_odometer_dialog.dart baris 18](../lib/features/odometer/ui/update_odometer_dialog.dart#L18).
+> Halaman Beranda dibangun oleh kelas `DashboardScreen` di [dashboard_screen.dart baris 36](../lib/features/dashboard/views/dashboard_screen.dart#L36). Dialog Perbarui KM ada di kelas `UpdateOdometerDialog` di [update_odometer_dialog.dart baris 18](../lib/features/odometer/views/update_odometer_dialog.dart#L18).
 >
 > Hasilnya, ketujuh halaman tampil dengan benar memakai data asli. Contohnya, KM 180.000 dan perkiraan 30 km per hari di Beranda sesuai data. Screenshot-nya ada di Lampiran Gambar 2 sampai 10.
 
@@ -105,7 +105,7 @@ Tanda **[TUNJUK]** artinya arahkan kursor atau sorot baris itu di VS Code sambil
 > Fase UI, yaitu build, layout, dan paint, sangat cepat: rata-rata 0,84 ms. Fase raster, yaitu menggambar ke layar, rata-rata 2,21 ms.
 >
 > Temuannya: **32 frame (1,9%) raster-nya lewat 16,7 ms**, paling lama 37,7 ms. Gambar 12 menunjukkan semuanya muncul **saat pindah tab**. Saat menggulir tetap lancar.
-> Perpindahan tab diatur di **[TUNJUK]** [dashboard_screen.dart baris 368](../lib/features/dashboard/ui/dashboard_screen.dart#L368), `bottomNavigationBar`. Jadi bagian inilah yang akan kami optimasi, sesuai tindak lanjut nomor 3.
+> Perpindahan tab diatur di **[TUNJUK]** [dashboard_screen.dart baris 368](../lib/features/dashboard/views/dashboard_screen.dart#L368), `bottomNavigationBar`. Jadi bagian inilah yang akan kami optimasi, sesuai tindak lanjut nomor 3.
 >
 > Kami juga mengukur waktu buka aplikasi dengan `flutter run --profile --trace-startup`: frame pertama siap dalam **380 ms**.
 
@@ -121,11 +121,11 @@ Tanda **[TUNJUK]** artinya arahkan kursor atau sorot baris itu di VS Code sambil
 > Saya membahas jaringan, chat MotoAI, dan build rilis.
 >
 > MotoAI memanggil Groq API.
-> **[TUNJUK]** [lib/features/chatbot/data/chat_repository.dart baris 46](../lib/features/chatbot/data/chat_repository.dart#L46): alamatnya `https://api.groq.com/...`, jadi semua komunikasi memakai **HTTPS**. Kami tidak menemukan alamat http biasa di kode.
-> Di [baris 50](../lib/features/chatbot/data/chat_repository.dart#L50) ada batas tunggu 20 detik. Di [baris 109 sampai 164](../lib/features/chatbot/data/chat_repository.dart#L109) setiap kode error ditangani: 401 berarti kunci salah, 429 berarti batas pemakaian habis, dan 500 ke atas berarti server Groq bermasalah. Pengguna mendapat pesan yang jelas, bukan aplikasi crash.
+> **[TUNJUK]** [lib/features/chatbot/repositories/chat_repository.dart baris 46](../lib/features/chatbot/repositories/chat_repository.dart#L46): alamatnya `https://api.groq.com/...`, jadi semua komunikasi memakai **HTTPS**. Kami tidak menemukan alamat http biasa di kode.
+> Di [baris 50](../lib/features/chatbot/repositories/chat_repository.dart#L50) ada batas tunggu 20 detik. Di [baris 109 sampai 164](../lib/features/chatbot/repositories/chat_repository.dart#L109) setiap kode error ditangani: 401 berarti kunci salah, 429 berarti batas pemakaian habis, dan 500 ke atas berarti server Groq bermasalah. Pengguna mendapat pesan yang jelas, bukan aplikasi crash.
 >
 > Kunci API tidak ditaruh di kode.
-> **[TUNJUK]** [lib/features/chatbot/data/api_key_store.dart baris 24](../lib/features/chatbot/data/api_key_store.dart#L24): kunci disimpan pengguna di `FlutterSecureStorage`, penyimpanan terenkripsi milik Android.
+> **[TUNJUK]** [lib/features/chatbot/services/api_key_store.dart baris 24](../lib/features/chatbot/services/api_key_store.dart#L24): kunci disimpan pengguna di `FlutterSecureStorage`, penyimpanan terenkripsi milik Android.
 >
 > Status koneksi di layar Chat AI berasal dari [lib/core/connection_checker.dart baris 26](../lib/core/connection_checker.dart#L26), fungsi `isOnline`, yang hanya memakai DNS lookup.
 >
@@ -156,7 +156,7 @@ Tanda **[TUNJUK]** artinya arahkan kursor atau sorot baris itu di VS Code sambil
 > Di [baris 11–12](../firestore.rules#L11), data di `/users/{uid}` hanya boleh dibuka jika `request.auth.uid == uid`, yaitu hanya pemilik akunnya. Aturan yang sama berlaku untuk motor, komponen, odometer, dan riwayat servis di baris 16 sampai 28.
 >
 > Struktur ini cocok dengan cara aplikasi menyimpan data.
-> **[TUNJUK]** [lib/features/vehicles/data/vehicle_repository.dart baris 41](../lib/features/vehicles/data/vehicle_repository.dart#L41): data motor selalu disimpan di `users/{uid}/vehicles`, di bawah uid pemiliknya.
+> **[TUNJUK]** [lib/features/vehicles/repositories/vehicle_repository.dart baris 41](../lib/features/vehicles/repositories/vehicle_repository.dart#L41): data motor selalu disimpan di `users/{uid}/vehicles`, di bawah uid pemiliknya.
 >
 > Aturan ini tidak hanya kami baca, tapi kami **uji**. Kami memakai Firebase Emulator, yaitu tiruan Firebase di laptop dengan rules yang sama persis.
 > **[TUNJUK]** [pengujian/k6/security.js baris 8](../pengujian/k6/security.js#L8): ada 11 skenario. Kami membuat dua akun, A dan B. Akun B mencoba membaca, mengubah, menghapus, dan melihat daftar motor milik A.
