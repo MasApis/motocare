@@ -33,7 +33,7 @@ Pemula. Jelaskan dengan bahasa Indonesia sederhana, singkat, tanpa istilah yang 
 - Jika layar yang diminta tidak ada di `docs/design/`, atau desain berbeda dengan SPEC, berhenti, laporkan perbedaannya, dan tanya mana yang dipakai. Jangan menebak desain.
 
 ## Tech Stack
-Flutter (Dart), Android. Riverpod, go_router, Firebase Auth + Cloud Firestore, flutter_local_notifications, pdf + printing, `firebase_app_check`, dan Groq Cloud API (`openai/gpt-oss-120b`) dengan kunci lewat `--dart-define-from-file=dart_defines.json`. Paket Spark, tanpa kunci di dalam aplikasi.
+Flutter (Dart), Android. Riverpod, go_router, Firebase Auth + Cloud Firestore, flutter_local_notifications, pdf + printing, `firebase_app_check`, dan Groq Cloud API (`openai/gpt-oss-120b`) lewat server perantara Cloudflare Workers (`server/`) yang menyimpan kunci sebagai secret. Aplikasi hanya memakai URL server lewat `--dart-define-from-file=dart_defines.json` (`CHAT_PROXY_URL`). Paket Spark, tanpa kunci di dalam aplikasi.
 
 ## Struktur
 ```
@@ -61,6 +61,7 @@ Pola View → ViewModel → Repository → Service (sesuai RPS). Widget (views) 
 | `flutter devices` | Lihat perangkat tersambung |
 | `flutter run` | Jalankan di HP (tekan `r` untuk hot reload, `q` untuk berhenti) |
 | `flutter build apk --debug` | Bangun APK uji |
+| `node --test 'server/test/*.test.mjs'` | Test server perantara tanpa Groq asli |
 
 ## Keamanan (wajib)
 - **Jangan pernah menaruh kunci API (Groq dll.) di kode, aset, atau repositori.**

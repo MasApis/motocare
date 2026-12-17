@@ -2,18 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/chat_prompt_builder.dart';
 import '../../../core/vehicle_components.dart';
+import '../../auth/viewmodels/auth_providers.dart';
+import '../../vehicles/models/vehicle_component_model.dart';
 import '../../vehicles/viewmodels/vehicle_providers.dart';
 import '../repositories/chat_repository.dart';
 import '../models/chat_message_model.dart';
-import 'api_key_providers.dart';
 
-/// Provider instance repository chatbot (default menggunakan Groq API).
-///
-/// Kunci diambil dari pengaturan pengguna di perangkat; berubah saat kunci
-/// disimpan atau dihapus sehingga repository ikut dibuat ulang.
+/// Provider instance repository chatbot lewat server perantara MotoAI.
 final chatRepositoryProvider = Provider<ChatRepository>((ref) {
-  final key = ref.watch(apiKeyProvider.select((state) => state.key)) ?? '';
-  return GroqChatRepository(apiKey: key);
+  return GroqChatRepository();
 });
 
 /// State untuk sesi obrolan chatbot
@@ -46,18 +43,28 @@ class ChatState {
 
 /// Notifier pengelola riwayat pesan sesi memori chatbot (F7)
 class ChatNotifier extends Notifier<ChatState> {
+  int _sessionToken = 0;
+  int _messageCounter = 0;
+
+  String _newMessageId() =>
+      '${DateTime.now().microsecondsSinceEpoch}-${_messageCounter++}';
+
   @override
   ChatState build() {
+    _sessionToken++;
+    ref.watch(authStateProvider);
     return const ChatState();
   }
 
   /// Membersihkan riwayat chat sesi ini
   void clearHistory() {
+    _sessionToken++;
     state = const ChatState();
   }
 
   /// Mengirim pertanyaan pengguna ke AI
   Future<void> sendMessage(String text) async {
+    if (state.isLoading) return;
     final validation = ChatPromptBuilder.validateUserMessage(text);
     if (validation != null) {
       state = state.copyWith(validationError: validation);
@@ -65,7 +72,8 @@ class ChatNotifier extends Notifier<ChatState> {
     }
 
     final trimmedText = text.trim();
-    final userMessageId = DateTime.now().millisecondsSinceEpoch.toString();
+    final userMessageId = _newMessageId();
+    final sessionToken = _sessionToken;
 
     final userMessage = ChatMessage(
       id: userMessageId,
@@ -93,8 +101,8 @@ class ChatNotifier extends Notifier<ChatState> {
       // Dapatkan data komponen motor aktif bila ada
       List<ComponentContextSummary> componentSummaries = [];
       if (activeVehicle != null) {
-        final components =
-            ref.read(vehicleComponentsStreamProvider(activeVehicle.id)).asData?.value ?? [];
+        final components = await _loadComponents(activeVehicle.id);
+        if (sessionToken != _sessionToken) return;
 
         componentSummaries = ComponentType.values.map((type) {
           final comp = components.where((c) => c.type == type).firstOrNull;
@@ -107,30 +115,28 @@ class ChatNotifier extends Notifier<ChatState> {
         }).toList();
       }
 
-      final systemInstruction = ChatPromptBuilder.buildSystemInstruction(
+      // Siapkan riwayat obrolan sesi ini; pemangkasan 10 pesan dilakukan repository.
+      final history = state.messages
+          .where(
+            (m) => m.id != userMessageId && m.status == ChatMessageStatus.sent,
+          )
+          .map((m) => (role: m.isUser ? 'user' : 'assistant', text: m.text))
+          .toList();
+
+      final chatRepo = ref.read(chatRepositoryProvider);
+      final responseText = await chatRepo.sendMessage(
         vehicleName: vehicleName,
         brand: brand,
         model: model,
         currentKm: currentKm,
         components: componentSummaries,
-      );
-
-      // Siapkan riwayat obrolan dalam sesi untuk konteks Gemini (dibatasi 10 terakhir untuk hemat kuota)
-      final rawHistory = state.messages
-          .where((m) => m.id != userMessageId && m.status == ChatMessageStatus.sent)
-          .map((m) => (role: m.isUser ? 'user' : 'model', text: m.text))
-          .toList();
-      final history = ChatPromptBuilder.trimHistory(rawHistory);
-
-      final chatRepo = ref.read(chatRepositoryProvider);
-      final responseText = await chatRepo.sendMessage(
-        systemInstruction: systemInstruction,
         history: history,
         userMessage: trimmedText,
       );
+      if (sessionToken != _sessionToken) return;
 
       final aiMessage = ChatMessage(
-        id: (DateTime.now().millisecondsSinceEpoch + 1).toString(),
+        id: _newMessageId(),
         text: ChatPromptBuilder.cleanResponseText(responseText),
         isUser: false,
         timestamp: DateTime.now(),
@@ -142,13 +148,13 @@ class ChatNotifier extends Notifier<ChatState> {
         isLoading: false,
       );
     } on ChatException catch (e) {
+      if (sessionToken != _sessionToken) return;
       final errorMessage = ChatMessage(
-        id: (DateTime.now().millisecondsSinceEpoch + 1).toString(),
+        id: _newMessageId(),
         text: e.userFriendlyMessage,
         isUser: false,
         timestamp: DateTime.now(),
         status: ChatMessageStatus.error,
-        errorMessage: e.userFriendlyMessage,
       );
 
       state = state.copyWith(
@@ -156,14 +162,13 @@ class ChatNotifier extends Notifier<ChatState> {
         isLoading: false,
       );
     } catch (_) {
+      if (sessionToken != _sessionToken) return;
       final errorMessage = ChatMessage(
-        id: (DateTime.now().millisecondsSinceEpoch + 1).toString(),
-        text:
-            'Terjadi kendala saat menghubungi asisten MotoAI. Silakan periksa koneksi internet Anda dan coba lagi.',
+        id: _newMessageId(),
+        text: 'Terjadi kendala saat menghubungi asisten MotoAI. Silakan periksa koneksi internet Anda dan coba lagi.',
         isUser: false,
         timestamp: DateTime.now(),
         status: ChatMessageStatus.error,
-        errorMessage: 'Gagal memproses pesan.',
       );
 
       state = state.copyWith(
@@ -172,8 +177,19 @@ class ChatNotifier extends Notifier<ChatState> {
       );
     }
   }
+
+  Future<List<VehicleComponent>> _loadComponents(String vehicleId) async {
+    final provider = vehicleComponentsStreamProvider(vehicleId);
+    final subscription = ref.listen(provider, (_, _) {});
+    try {
+      return await ref.read(provider.future);
+    } finally {
+      subscription.close();
+    }
+  }
 }
 
 /// Provider state obrolan chatbot
-final chatNotifierProvider =
-    NotifierProvider<ChatNotifier, ChatState>(ChatNotifier.new);
+final chatNotifierProvider = NotifierProvider<ChatNotifier, ChatState>(
+  ChatNotifier.new,
+);

@@ -24,5 +24,5 @@ class ConnectionStatusNotifier extends Notifier<ConnectionStatus> {
 
 final connectionStatusProvider =
     NotifierProvider<ConnectionStatusNotifier, ConnectionStatus>(
-  ConnectionStatusNotifier.new,
-);
+      ConnectionStatusNotifier.new,
+    );

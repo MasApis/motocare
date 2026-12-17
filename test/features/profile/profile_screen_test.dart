@@ -5,19 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:motocare/features/admin/viewmodels/admin_providers.dart';
 import 'package:motocare/features/admin/views/admin_users_screen.dart';
 import 'package:motocare/features/auth/viewmodels/auth_providers.dart';
-import 'package:motocare/features/chatbot/viewmodels/api_key_providers.dart';
 import 'package:motocare/features/profile/models/user_profile_model.dart';
 import 'package:motocare/features/profile/viewmodels/profile_providers.dart';
 import 'package:motocare/features/profile/views/profile_screen.dart';
-
-import '../chatbot/api_key_providers_test.dart' show FakeApiKeyStore;
 
 const _me = UserProfile(uid: 'u1', email: 'budi@uji.test', displayName: 'Budi');
 
 Widget _app(Widget screen, {required bool isAdmin, List<UserProfile>? users}) {
   return ProviderScope(
     overrides: [
-      apiKeyStoreProvider.overrideWithValue(FakeApiKeyStore()),
       currentProfileProvider.overrideWith((ref) => Stream.value(_me)),
       isAdminProvider.overrideWith((ref) => Stream.value(isAdmin)),
       authStateProvider.overrideWith((ref) => Stream<User?>.value(null)),

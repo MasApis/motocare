@@ -162,15 +162,6 @@ class NotificationScheduler {
   Future<void> cancelForVehicle(String vehicleId) async {
     await _service.cancelAllForVehicle(vehicleId);
   }
-
-  /// Mode Uji Coba Sementara (5 detik)
-  Future<void> triggerTestNotification(String vehicleName) async {
-    await _service.scheduleTestNotification(
-      vehicleName: vehicleName,
-      componentName: 'Oli Mesin',
-      delaySeconds: 5,
-    );
-  }
 }
 
 final notificationSchedulerProvider = Provider<NotificationScheduler>((ref) {

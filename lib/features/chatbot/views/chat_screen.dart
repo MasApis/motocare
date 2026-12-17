@@ -2,25 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
-import '../../../../shared/theme/app_colors.dart';
-import '../../../../shared/theme/app_shapes.dart';
-import '../../../../shared/theme/app_spacing.dart';
-import '../../../../shared/theme/app_typography.dart';
-import '../../../../shared/widgets/app_button.dart';
+import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_shapes.dart';
+import '../../../shared/theme/app_spacing.dart';
+import '../../../shared/theme/app_typography.dart';
 import '../../vehicles/viewmodels/vehicle_providers.dart';
-import '../viewmodels/api_key_providers.dart';
 import '../viewmodels/chat_providers.dart';
 import '../viewmodels/connection_providers.dart';
-import 'widgets/api_key_dialog.dart';
 import 'widgets/chat_bubble.dart';
 import 'widgets/chat_input_bar.dart';
 
 /// Layar Chatbot Diagnosa (F7) sesuai docs/design/chat_bot_ai_asisten_motor/
 class ChatScreen extends ConsumerStatefulWidget {
-  const ChatScreen({
-    super.key,
-    this.showBackButton = false,
-  });
+  const ChatScreen({super.key, this.showBackButton = false});
 
   final bool showBackButton;
 
@@ -62,7 +56,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   Widget build(BuildContext context) {
     final chatState = ref.watch(chatNotifierProvider);
     final connectionStatus = ref.watch(connectionStatusProvider);
-    final apiKeyState = ref.watch(apiKeyProvider);
     final activeVehicle = ref.watch(selectedVehicleProvider);
     final vehicleDisplayName = activeVehicle?.displayName ?? 'Motor Matic';
 
@@ -91,68 +84,39 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         automaticallyImplyLeading: widget.showBackButton,
         title: Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryFixed,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Symbols.smart_toy,
-                color: AppColors.primary,
-                size: 22,
-              ),
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primaryFixed,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Symbols.smart_toy,
+                    color: AppColors.primary,
+                    size: 22,
+                  ),
+                ),
+                Positioned(
+                  right: -1,
+                  bottom: -1,
+                  child: _StatusDot(status: connectionStatus),
+                ),
+              ],
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        'MotoAI',
-                        style: AppTypography.headlineSm(),
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: switch (connectionStatus) {
-                            ConnectionStatus.online => AppColors.statusSafeBg,
-                            ConnectionStatus.offline =>
-                              AppColors.statusCriticalBg,
-                            ConnectionStatus.checking =>
-                              AppColors.surfaceContainerLow,
-                          },
-                          borderRadius: AppShapes.roundedFull,
-                        ),
-                        child: Text(
-                          switch (connectionStatus) {
-                            ConnectionStatus.online => 'Internet tersambung',
-                            ConnectionStatus.offline => 'Internet terputus',
-                            ConnectionStatus.checking => 'Memeriksa',
-                          },
-                          style: AppTypography.labelCaps(
-                            color: switch (connectionStatus) {
-                              ConnectionStatus.online =>
-                                AppColors.statusSafeText,
-                              ConnectionStatus.offline =>
-                                AppColors.statusCriticalText,
-                              ConnectionStatus.checking =>
-                                AppColors.onSurfaceVariant,
-                            },
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  Text('MotoAI', style: AppTypography.headlineSm()),
                   Text(
-                    'Spesialis $vehicleDisplayName',
+                    connectionStatus == ConnectionStatus.offline
+                        ? 'Offline · periksa internet'
+                        : 'Spesialis $vehicleDisplayName',
                     style: AppTypography.bodySm(
                       color: AppColors.onSurfaceVariant,
                     ),
@@ -165,18 +129,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ],
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Symbols.key),
-            tooltip: 'Atur kode akses AI',
-            onPressed: () => ApiKeyDialog.show(context),
-          ),
           if (chatState.messages.isNotEmpty)
             IconButton(
               icon: const Icon(Symbols.refresh),
               tooltip: 'Mulai Obrolan Baru',
-              onPressed: () {
-                ref.read(chatNotifierProvider.notifier).clearHistory();
-              },
+              onPressed: chatState.isLoading
+                  ? null
+                  : () {
+                      ref.read(chatNotifierProvider.notifier).clearHistory();
+                    },
             ),
         ],
       ),
@@ -222,7 +183,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   Expanded(
                     child: Text(
                       chatState.validationError!,
-                      style: AppTypography.bodySm(color: AppColors.onErrorContainer),
+                      style: AppTypography.bodySm(
+                        color: AppColors.onErrorContainer,
+                      ),
                     ),
                   ),
                 ],
@@ -231,89 +194,33 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
           // Daftar Pesan
           Expanded(
-            child: apiKeyState.status == ApiKeyStatus.checking
-                ? const Center(child: CircularProgressIndicator())
-                : apiKeyState.status == ApiKeyStatus.missing
-                    ? _buildMissingKeyState()
-                    : chatState.messages.isEmpty
-                        ? _buildEmptyState(vehicleDisplayName)
-                        : ListView.builder(
-                            controller: _scrollController,
-                            padding: const EdgeInsets.symmetric(
-                              vertical: AppSpacing.md,
-                              horizontal: AppSpacing.xs,
-                            ),
-                            itemCount: chatState.messages.length +
-                                (chatState.isLoading ? 1 : 0),
-                            itemBuilder: (context, index) {
-                              if (index < chatState.messages.length) {
-                                return ChatBubble(
-                                  message: chatState.messages[index],
-                                );
-                              }
-                              // Indikator Loading / Mengetik
-                              return _buildLoadingBubble();
-                            },
-                          ),
+            child: chatState.messages.isEmpty
+                ? _buildEmptyState(vehicleDisplayName)
+                : ListView.builder(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.md,
+                      horizontal: AppSpacing.xs,
+                    ),
+                    itemCount:
+                        chatState.messages.length +
+                        (chatState.isLoading ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (index < chatState.messages.length) {
+                        return ChatBubble(message: chatState.messages[index]);
+                      }
+                      // Indikator Loading / Mengetik
+                      return _buildLoadingBubble();
+                    },
+                  ),
           ),
 
-          // Input Bar Bawah (disembunyikan selama kunci belum siap)
-          if (apiKeyState.status == ApiKeyStatus.ready)
-            ChatInputBar(
-              isLoading: chatState.isLoading,
-              onSend: (text) {
-                ref.read(chatNotifierProvider.notifier).sendMessage(text);
-              },
-            ),
-        ],
-      ),
-    );
-  }
-
-  /// Tampilan saat pengguna belum mengatur kunci API di perangkat.
-  Widget _buildMissingKeyState() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const SizedBox(height: 24),
-          Container(
-            width: 72,
-            height: 72,
-            decoration: const BoxDecoration(
-              color: AppColors.primaryFixed,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Symbols.key,
-              size: 36,
-              color: AppColors.primary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            'Chat AI butuh kunci API',
-            style: AppTypography.headlineSm(),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Kode akses untuk memakai layanan AI. Pemakaian mengurangi batas gratis akun Groq Anda. Simpan kode ini dan jangan bagikan; kode hanya disimpan di HP ini.',
-            style: AppTypography.bodyMd(color: AppColors.onSurfaceVariant),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          AppButton(
-            text: 'Atur Kunci API',
-            icon: const Icon(Symbols.key, size: 20),
-            onPressed: () => ApiKeyDialog.show(context),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Langkah: buka console.groq.com/keys, masuk ke akun Groq, pilih "Create API Key", salin kode, lalu kembali ke aplikasi dan tempel melalui "Atur Kunci API". Jangan bagikan kode ini.',
-            style: AppTypography.bodySm(color: AppColors.outline),
-            textAlign: TextAlign.center,
+          // Input Bar Bawah
+          ChatInputBar(
+            isLoading: chatState.isLoading,
+            onSend: (text) {
+              ref.read(chatNotifierProvider.notifier).sendMessage(text);
+            },
           ),
         ],
       ),
@@ -490,6 +397,42 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Titik status di pojok avatar MotoAI: hijau = MotoAI siap (online),
+/// abu-abu = offline atau sedang diperiksa. Label dibacakan TalkBack.
+class _StatusDot extends StatelessWidget {
+  const _StatusDot({required this.status});
+
+  final ConnectionStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (color, label) = switch (status) {
+      ConnectionStatus.online => (
+        AppColors.statusSafeIndicator,
+        'MotoAI online',
+      ),
+      ConnectionStatus.offline => (AppColors.outline, 'MotoAI offline'),
+      ConnectionStatus.checking => (
+        AppColors.outlineVariant,
+        'Memeriksa koneksi MotoAI',
+      ),
+    };
+    // Tooltip juga menjadi label yang dibacakan TalkBack.
+    return Tooltip(
+      message: label,
+      child: Container(
+        width: 12,
+        height: 12,
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.surface, width: 2),
+        ),
       ),
     );
   }

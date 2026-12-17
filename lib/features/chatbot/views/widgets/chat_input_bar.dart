@@ -57,8 +57,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
 
   @override
   Widget build(BuildContext context) {
-    final isOverLimit = _charCount > ChatPromptBuilder.maxMessageLength;
-    final canSend = _charCount > 0 && !isOverLimit && !widget.isLoading;
+    final canSend = _charCount > 0 && !widget.isLoading;
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -67,9 +66,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
       ),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        border: const Border(
-          top: BorderSide(color: AppColors.borderSlate),
-        ),
+        border: const Border(top: BorderSide(color: AppColors.borderSlate)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -86,14 +83,11 @@ class _ChatInputBarState extends State<ChatInputBar> {
             // Counter karakter jika mendekati batas (di atas 200 karakter)
             if (_charCount > 200)
               Padding(
-                padding: const EdgeInsets.only(
-                  right: AppSpacing.sm,
-                  bottom: 2,
-                ),
+                padding: const EdgeInsets.only(right: AppSpacing.sm, bottom: 2),
                 child: Text(
                   '$_charCount/${ChatPromptBuilder.maxMessageLength}',
                   style: AppTypography.labelCaps(
-                    color: isOverLimit ? AppColors.error : AppColors.onSurfaceVariant,
+                    color: AppColors.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -103,11 +97,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
               decoration: BoxDecoration(
                 color: AppColors.surfaceContainerLowest,
                 borderRadius: AppShapes.roundedDefault,
-                border: Border.all(
-                  color: isOverLimit
-                      ? AppColors.error
-                      : AppColors.outlineVariant,
-                ),
+                border: Border.all(color: AppColors.outlineVariant),
               ),
               child: Row(
                 children: [
@@ -116,7 +106,12 @@ class _ChatInputBarState extends State<ChatInputBar> {
                       controller: _controller,
                       enabled: !widget.isLoading,
                       maxLength: ChatPromptBuilder.maxMessageLength,
-                      buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+                      buildCounter: (
+                        _, {
+                        required currentLength,
+                        required isFocused,
+                        maxLength,
+                      }) => null,
                       maxLines: 4,
                       minLines: 1,
                       textInputAction: TextInputAction.send,

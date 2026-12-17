@@ -8,8 +8,6 @@ import '../../../shared/theme/app_shapes.dart';
 import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/app_card.dart';
-import '../../chatbot/viewmodels/api_key_providers.dart';
-import '../../chatbot/views/widgets/api_key_dialog.dart';
 import '../models/user_profile_model.dart';
 import '../repositories/profile_repository.dart';
 import '../viewmodels/profile_providers.dart';
@@ -101,7 +99,6 @@ class _ProfileBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final hasApiKey = ref.watch(apiKeyProvider).isReady;
     final vm = ref.read(profileViewModelProvider);
 
     return ListView(
@@ -176,13 +173,6 @@ class _ProfileBody extends ConsumerWidget {
                       ? 'Pengingat servis dinyalakan.'
                       : 'Pengingat servis dimatikan.',
                 ),
-              ),
-              const Divider(height: 1),
-              _SettingTile(
-                icon: Symbols.key,
-                title: 'Kode akses AI (Groq)',
-                subtitle: hasApiKey ? 'Tersimpan di HP ini' : 'Belum diatur',
-                onTap: () => ApiKeyDialog.show(context),
               ),
             ],
           ),

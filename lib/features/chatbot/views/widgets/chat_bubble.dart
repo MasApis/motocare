@@ -11,10 +11,7 @@ import '../../models/chat_message_model.dart';
 
 /// Widget bubble chat sesuai docs/design/chat_bot_ai_asisten_motor/
 class ChatBubble extends StatelessWidget {
-  const ChatBubble({
-    super.key,
-    required this.message,
-  });
+  const ChatBubble({super.key, required this.message});
 
   final ChatMessage message;
 
@@ -237,11 +234,7 @@ class ChatBubble extends StatelessWidget {
               color: AppColors.errorContainer,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Symbols.error,
-              size: 20,
-              color: AppColors.error,
-            ),
+            child: const Icon(Symbols.error, size: 20, color: AppColors.error),
           ),
           Expanded(
             child: Container(
@@ -274,9 +267,8 @@ class ChatBubble extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             'MotoAI belum bisa membalas',
-                            style: AppTypography.labelMd(
-                              color: AppColors.error,
-                            ).copyWith(fontWeight: FontWeight.bold),
+                            style: AppTypography.labelMd(color: AppColors.error)
+                                .copyWith(fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),

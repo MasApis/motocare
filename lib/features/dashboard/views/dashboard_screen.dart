@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,7 +22,6 @@ import '../../vehicles/viewmodels/vehicle_providers.dart';
 import '../../notifications/viewmodels/notification_providers.dart';
 import '../../odometer/viewmodels/odometer_providers.dart';
 import '../../notifications/views/notification_permission_banner.dart';
-import '../../notifications/views/notification_test_card.dart';
 import '../../chatbot/views/chat_screen.dart';
 import '../../reports/views/monthly_report_screen.dart';
 import '../../service/views/service_form_screen.dart';
@@ -583,15 +581,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ),
           ),
         ),
-
-        // Section Mode Uji Coba Notifikasi F6 (hanya di build debug, tidak ikut rilis)
-        if (activeVehicle != null && kDebugMode) ...[
-          const SizedBox(height: AppSpacing.md),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: NotificationTestCard(vehicle: activeVehicle),
-          ),
-        ],
       ],
     );
   }
