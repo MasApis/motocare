@@ -33,8 +33,8 @@ Layar di luar tab: `login_registrasi_motosense` (F1) dan `setup_pertama_kali_mot
 - Buang tahun produksi, kapasitas mesin, kartu "Prediksi Pintar/MotoAI", tombol "Nanti Saja", dan tautan "Bantuan".
 
 **`beranda_status_motor_2` (F2, F3, F4)**
-- Pertahankan: header (logo, nama motor aktif, ikon pengaturan yang membuka menu berisi Keluar), kartu motor (nama, plat, odometer, "x hari lalu", rata-rata km/hari, tombol "Update KM Hari Ini"), kartu peringatan servis terdekat (dihitung dari SPEC bagian 2.1), tiga kartu komponen dengan progress bar, persen terpakai, sisa km, badge status, bottom navigation. Tambahkan carousel geser antar motor sesuai SPEC (tidak digambar di desain).
-- Buang: avatar foto, Skor Kesehatan Mesin, grid "Pencatatan Mandiri" (Isi Bensin, Pajak STNK), "Est. km hari ini", kartu Kampas Rem dan Filter Udara, "Lihat Semua", kartu Pajak STNK.
+- Pertahankan: header (logo, nama motor aktif, ikon pengaturan yang membuka menu berisi Keluar), kartu motor (nama, plat, odometer, "x hari lalu", rata-rata km/hari, tombol "Update KM Hari Ini"), kartu peringatan servis terdekat (dihitung dari SPEC bagian 2.1), tiga kartu komponen dengan progress bar, persen terpakai, sisa km, badge status, bottom navigation. Tambahkan carousel geser antar motor sesuai SPEC (tidak digambar di desain). Tambahkan sapaan "Halo, <nama>" di atas daftar kendaraan dan di empty state, serta avatar inisial sebagai hiasan di header (bukan tombol).
+- Buang: avatar foto pemilik (diganti avatar inisial hiasan), Skor Kesehatan Mesin, grid "Pencatatan Mandiri" (Isi Bensin, Pajak STNK), "Est. km hari ini", kartu Kampas Rem dan Filter Udara, "Lihat Semua", kartu Pajak STNK.
 
 **`form_pencatatan_mandiri_motor` (F5)**
 - Pertahankan: kartu motor aktif, KM saat servis (tombol "gunakan KM terkini"), tanggal, pilihan komponen berbentuk chip (hanya Oli Mesin, Oli Gardan, V-Belt; satu catatan = satu komponen), nama bengkel, total biaya, catatan, tombol simpan.

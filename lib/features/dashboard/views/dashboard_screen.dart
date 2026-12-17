@@ -22,6 +22,8 @@ import '../../vehicles/viewmodels/vehicle_providers.dart';
 import '../../notifications/viewmodels/notification_providers.dart';
 import '../../odometer/viewmodels/odometer_providers.dart';
 import '../../notifications/views/notification_permission_banner.dart';
+import '../../profile/models/user_profile_model.dart';
+import '../../profile/viewmodels/profile_providers.dart';
 import '../../chatbot/views/chat_screen.dart';
 import '../../reports/views/monthly_report_screen.dart';
 import '../../service/views/service_form_screen.dart';
@@ -257,6 +259,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   Widget build(BuildContext context) {
     final vehiclesAsync = ref.watch(vehiclesStreamProvider);
     final activeVehicle = ref.watch(selectedVehicleProvider);
+    final profile = ref.watch(currentProfileProvider).asData?.value;
 
     // Sinkronkan halaman PageView hanya jika motor dipilih secara eksternal (bukan saat user swipe)
     ref.listen<String?>(selectedVehicleIdProvider, (prev, next) {
@@ -330,6 +333,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ],
         ),
         actions: [
+          if (profile != null) ...[
+            ExcludeSemantics(
+              child: CircleAvatar(
+                radius: 18,
+                backgroundColor: AppColors.primaryFixed,
+                child: Text(
+                  profile.initial,
+                  style: AppTypography.labelMd(color: AppColors.primary),
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+          ],
           IconButton(
             icon: const Icon(Symbols.settings),
             tooltip: 'Pengaturan & Opsi Motor',
@@ -341,9 +357,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       bodyWidget = vehiclesAsync.when(
         data: (vehicles) {
           if (vehicles.isEmpty) {
-            return _buildEmptyState(context);
+            return _buildEmptyState(context, profile);
           }
-          return _buildDashboardContent(context, vehicles, activeVehicle);
+          return _buildDashboardContent(
+            context,
+            vehicles,
+            activeVehicle,
+            profile,
+          );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) {
@@ -387,7 +408,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   /// Empty state ketika belum ada motor yang terdaftar
-  Widget _buildEmptyState(BuildContext context) {
+  Widget _buildEmptyState(BuildContext context, UserProfile? profile) {
     return SafeArea(
       child: Center(
         child: SingleChildScrollView(
@@ -395,6 +416,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              if (profile != null) ...[
+                _GreetingText(
+                  profile.displayName,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppSpacing.md),
+              ],
               Container(
                 width: 96,
                 height: 96,
@@ -442,10 +470,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     BuildContext context,
     List<Vehicle> vehicles,
     Vehicle? activeVehicle,
+    UserProfile? profile,
   ) {
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       children: [
+        if (profile != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              AppSpacing.xs,
+            ),
+            child: _GreetingText(profile.displayName),
+          ),
+
         // Banner Izin Notifikasi (F6) jika belum diizinkan
         const NotificationPermissionBanner(),
 
@@ -653,6 +693,25 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           }).toList(),
         ),
       ],
+    );
+  }
+}
+
+/// Sapaan nama pengguna di Beranda (F2).
+class _GreetingText extends StatelessWidget {
+  const _GreetingText(this.name, {this.textAlign = TextAlign.start});
+
+  final String name;
+  final TextAlign textAlign;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      'Halo, $name',
+      style: AppTypography.headlineSm(),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: textAlign,
     );
   }
 }

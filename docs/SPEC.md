@@ -188,6 +188,7 @@ Fitur dianggap **selesai** jika semua kriterianya terpenuhi, test terkait lulus,
 - Saat motor dibuat, tiga komponen dibuat otomatis dengan interval default.
 - Interval tiap komponen bisa diubah per motor.
 - Kondisi tanpa motor menampilkan empty state yang mengajak menambah motor.
+- Beranda menyapa pengguna dengan nama tampilan ("Halo, <nama>") dan menampilkan avatar inisial sebagai hiasan.
 
 #### F3. Dashboard Motor Health Card
 **Kriteria selesai:**
