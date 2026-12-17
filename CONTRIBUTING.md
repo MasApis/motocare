@@ -524,9 +524,11 @@ APK tidak berisi kunci Groq; kunci hanya ada di secret server perantara. Jangan 
      build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
      build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk \
      build/app/outputs/flutter-apk/SHA256SUMS.txt \
-     --title "MotoCare 1.2.0" --notes-file docs/RELEASE_NOTES.md --latest
+     --title "MotoCare 1.2.0" --notes-file /tmp/motocare-release-1.2.0.md --latest
    ```
+   Isi `/tmp/motocare-release-1.2.0.md` **hanya bagian versi itu** dari `docs/RELEASE_NOTES.md` (mulai dari `## 1.2.0` sampai sebelum `---`), bukan seluruh file — supaya halaman tiap release tidak menumpuk versi lain. Judul bagian dijadikan `# MotoCare 1.2.0 (build 3)`.
    Tambahkan `--draft` bila ingin meninjau dulu di halaman Releases.
+   Release lama yang terlanjur memuat semua versi bisa diperbaiki: `gh release edit v1.1.0 --notes-file /tmp/motocare-release-1.1.0.md`.
 8. Tulis di catatan rilis: cara memasang dan bahwa APK GitHub **tidak diperbarui otomatis**.
 
 > **Jangan** nyalakan enforcement App Check selama rilis masih lewat GitHub. APK sideload memakai Play Integrity dan akan gagal pemeriksaan begitu enforcement aktif — dashboard jadi kosong.
