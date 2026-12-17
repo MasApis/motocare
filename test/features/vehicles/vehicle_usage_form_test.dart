@@ -93,7 +93,7 @@ class _Vehicles extends Fake implements VehicleRepository {
 class _Scheduler extends Fake implements NotificationScheduler {
   final refreshed = <String>[];
   @override
-  Future<void> refreshForVehicle(String vehicleId) async =>
+  Future<void> refreshForVehicle(String vehicleId, {bool forceEnabled = false}) async =>
       refreshed.add(vehicleId);
   @override
   Future<void> syncSelectedVehicleNotifications() async {}

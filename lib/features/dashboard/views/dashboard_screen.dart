@@ -207,6 +207,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ),
               ListTile(
                 leading: const Icon(
+                  Symbols.account_circle,
+                  color: AppColors.primary,
+                ),
+                title: Text(
+                  'Profil & Pengaturan',
+                  style: AppTypography.bodyMd(color: AppColors.onSurface),
+                ),
+                onTap: () {
+                  ctx.pop();
+                  context.push('/profile');
+                },
+              ),
+              ListTile(
+                leading: const Icon(
                   Symbols.logout,
                   color: AppColors.onSurfaceVariant,
                 ),

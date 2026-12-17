@@ -85,3 +85,35 @@ String? validateOdometerInput(String? value, int currentKm) {
 
   return null;
 }
+
+/// Validates a display name for the profile page (F9).
+///
+/// Rules:
+/// - Must not be empty after trimming.
+/// - Length 2 to 40 characters.
+String? validateDisplayName(String? value) {
+  final name = value?.trim() ?? '';
+  if (name.isEmpty) return 'Nama tidak boleh kosong';
+  if (name.length < 2) return 'Nama minimal 2 karakter';
+  if (name.length > 40) return 'Nama maksimal 40 karakter';
+  return null;
+}
+
+/// Validates a new password when changing it (F9).
+///
+/// Rules: same as [validatePassword], and must differ from [currentPassword].
+String? validateNewPassword(String? value, String currentPassword) {
+  final basic = validatePassword(value);
+  if (basic != null) return basic;
+  if (value == currentPassword) {
+    return 'Kata sandi baru harus berbeda dari kata sandi lama';
+  }
+  return null;
+}
+
+/// Default display name taken from the part of [email] before `@`.
+String defaultDisplayName(String? email) {
+  final local = (email ?? '').split('@').first.trim();
+  if (local.isEmpty) return 'Pengguna MotoCare';
+  return local.length > 40 ? local.substring(0, 40) : local;
+}

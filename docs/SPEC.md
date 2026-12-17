@@ -25,7 +25,7 @@ MotoCare membantu pemilik **motor matic** memantau sisa usia pakai komponen (oli
 Pemilik motor matic harian: mahasiswa, pekerja, pengemudi ojek online.
 
 ### 1.3 Ruang Lingkup
-- **Termasuk:** F1 sampai F8 (bagian 5).
+- **Termasuk:** F1 sampai F10 (bagian 5).
 - **Tidak termasuk:** motor non-matic (bebek/sport), iOS, pembayaran, marketplace bengkel, sensor odometer otomatis (OBD/GPS).
 
 ---
@@ -140,7 +140,10 @@ Aturan: view tidak memanggil Firestore langsung; semua lewat viewmodel dan repos
 ## 4. Desain Data (Firestore)
 
 ```
-users/{uid}: firstMotorSetupPending (opsional; true setelah mendaftar, false saat motor pertama tersimpan)
+users/{uid}: firstMotorSetupPending (opsional; true setelah mendaftar, false saat motor pertama tersimpan),
+             email, displayName, notificationsEnabled (bawaan true), createdAt, lastLoginAt   ← ditulis pemilik (F9)
+             disabled, disabledBy, disabledAt                                               ← hanya ditulis admin (F10)
+admins/{uid}: role (bebas)   ← dibuat MANUAL di Firebase Console; aplikasi tidak bisa menulisnya
   └─ vehicles/{vehicleId}:  name, brand, model, plate (opsional), currentKm, createdAt, usage (opsional)
        │  usage: { purpose?: "taxi" | "personal" | "occasional", distanceKm?: integer > 0, period?: "day" | "month" }
        ├─ components/{type}:   type, intervalKm, lastServiceKm (kompatibilitas data lama),
@@ -155,6 +158,9 @@ users/{uid}: firstMotorSetupPending (opsional; true setelah mendaftar, false saa
 > Skema `serviceRecords` dan `baselineKm` di atas telah aktif dan diimplementasikan pada revisi F5.
 
 - Semua data berada di bawah `users/{uid}`; **security rules** hanya mengizinkan pemilik `uid` yang login membaca dan menulis datanya.
+- Pengecualian admin (F10): akun yang punya dokumen `admins/{uid}` boleh **membaca** dokumen profil `users/{uid}` semua pengguna dan **hanya mengubah** field `disabled`, `disabledBy`, `disabledAt` milik akun lain. Admin **tidak bisa** membaca motor, odometer, atau riwayat servis pengguna lain.
+- Pemilik tidak bisa mengubah field `disabled*` miliknya. Jika `disabled == true`, rules menolak akses ke `vehicles` dan sub-koleksinya (profil tetap bisa dibaca agar aplikasi bisa menampilkan pesan "Akun dinonaktifkan").
+- `admins/{uid}` hanya bisa dibaca pemiliknya dan tidak bisa ditulis dari aplikasi.
 - `price` disimpan sebagai bilangan bulat rupiah.
 - Menghapus kendaraan menghapus seluruh sub-koleksinya.
 
@@ -241,8 +247,29 @@ Fitur dianggap **selesai** jika semua kriterianya terpenuhi, test terkait lulus,
 - Bulan tanpa data menampilkan pesan yang jelas, bukan PDF kosong.
 - Perhitungan total punya unit test.
 
+#### F9. Kelola Profil & Pengaturan
+**Kriteria selesai:**
+- Menu ⚙️ di Beranda punya "Profil & Pengaturan" yang membuka halaman `/profile`.
+- Pengguna bisa mengubah nama tampilan (2–40 karakter); email tampil tetapi tidak bisa diubah.
+- Ganti kata sandi meminta kata sandi lama; kata sandi baru minimal 8 karakter, berisi huruf dan angka, dan harus berbeda dari yang lama. Ada tombol kirim email reset kata sandi.
+- Saklar "Pengingat servis" menyalakan/mematikan notifikasi lokal F6 untuk semua motor; pilihan tersimpan di `users/{uid}.notificationsEnabled`.
+- Pengaturan kode akses AI (Groq) bisa dibuka dari halaman ini.
+- Tombol keluar dengan konfirmasi; pengguna biasa bisa menghapus akunnya sendiri (wajib kata sandi; menghapus semua motor dan sub-koleksinya, dokumen profil, lalu akun Auth).
+- Tampilan admin berbeda: judul "Profil & Pengaturan Admin", lencana "Admin", bagian "Panel Admin", dan tanpa tombol hapus akun.
+- Validasi nama dan kata sandi punya unit test; perbedaan tampilan admin/pengguna punya widget test.
+
+#### F10. Admin Kelola Pengguna
+**Kriteria selesai:**
+- Akun menjadi admin bila ada dokumen `admins/{uid}` (dibuat manual di Firebase Console; tidak ada pendaftaran admin dari aplikasi).
+- Halaman `/admin` hanya untuk admin; akun lain melihat pesan "Halaman ini khusus admin."
+- Admin melihat jumlah akun (total, aktif, nonaktif), daftar pengguna (nama, email, tanggal daftar, status berupa teks), dan bisa mencari berdasarkan nama/email.
+- Admin bisa menonaktifkan dan mengaktifkan kembali akun lain (dengan konfirmasi), tetapi tidak akun sendiri.
+- Akun nonaktif melihat layar "Akun dinonaktifkan" dan rules menolak akses ke data motornya.
+- Batas paket Spark: admin tidak bisa menghapus akun Auth pengguna lain (butuh Admin SDK/Cloud Functions). Pengguna baru muncul di daftar setelah membuka aplikasi versi ini sekali.
+- Rules diuji di Firebase Emulator (`pengujian/k6/security.js`, kasus 12–27).
+
 ### 5.1 Layar
-Tata letak layar mengikuti `docs/design/` (10 layar; lihat `docs/design/SCREENS.md` untuk peta layar ke fitur dan daftar elemen yang belum ada di SPEC). Tampilan meniru desain, tetapi fitur hanya yang ada di SPEC ini: elemen desain tanpa fitur di SPEC **dihilangkan dari layar** (bukan tombol mati atau placeholder).
+Halaman Profil & Pengaturan (F9) dan Kelola Pengguna (F10) **tidak punya desain Stitch**; keduanya memakai komponen tema dari `docs/DESIGN.md`. Tata letak layar lain mengikuti `docs/design/` (10 layar; lihat `docs/design/SCREENS.md` untuk peta layar ke fitur dan daftar elemen yang belum ada di SPEC). Tampilan meniru desain, tetapi fitur hanya yang ada di SPEC ini: elemen desain tanpa fitur di SPEC **dihilangkan dari layar** (bukan tombol mati atau placeholder).
 
 ---
 
@@ -273,17 +300,17 @@ Tata letak layar mengikuti `docs/design/` (10 layar; lihat `docs/design/SCREENS.
 
 ## 9. Kriteria Keberhasilan
 
-- F1 sampai F8 berjalan di HP asli tanpa crash.
+- F1 sampai F10 berjalan di HP asli tanpa crash.
 - Pengguna baru bisa menambah motor dan melihat dashboard dalam kurang dari 2 menit.
 - Cakupan test pada fungsi di `core/` minimal 80%.
 - Tidak ada rahasia di repositori.
 
 ## 10. Urutan Pengerjaan
 
-Scaffolding + Firebase → Tema dari desain → F1 → F2 → F3 → F4 → F5 → F6 → F7 → F8 → Verifikasi akhir → Persiapan rilis (opsional).
+Scaffolding + Firebase → Tema dari desain → F1 → F2 → F3 → F4 → F5 → F6 → F7 → F8 → F9 → F10 → Verifikasi akhir → Persiapan rilis (opsional).
 
 ## 11. Keputusan Terbuka
 
 - Interval default dan ambang warna (bagian 2.1) masih asumsi; verifikasi dengan buku manual motor.
 - Rilis publik: App Check produksi (di Android memakai Play Integrity) dan apakah kuota gratis Groq cukup; mungkin perlu kunci/kuota tambahan. Cek ketentuan penggunaan data pada tier gratis sebelum rilis.
-- Apakah rilis publik butuh fitur tambahan (hapus akun, kebijakan privasi); lihat Tahap 12 di panduan.
+- Apakah rilis publik butuh fitur tambahan (kebijakan privasi); lihat Tahap 12 di panduan. Hapus akun sendiri sudah ada di F9.

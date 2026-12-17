@@ -147,4 +147,47 @@ void main() {
       expect(validateOdometerInput('15.000', 14280), isNull);
     });
   });
+
+  group('validateDisplayName', () {
+    test('kosong atau spasi ditolak', () {
+      expect(validateDisplayName(null), 'Nama tidak boleh kosong');
+      expect(validateDisplayName('   '), 'Nama tidak boleh kosong');
+    });
+    test('kurang dari 2 karakter ditolak', () {
+      expect(validateDisplayName('A'), 'Nama minimal 2 karakter');
+    });
+    test('lebih dari 40 karakter ditolak', () {
+      expect(validateDisplayName('a' * 41), 'Nama maksimal 40 karakter');
+    });
+    test('nama wajar diterima (spasi di tepi diabaikan)', () {
+      expect(validateDisplayName('  Akbar  '), isNull);
+      expect(validateDisplayName('a' * 40), isNull);
+    });
+  });
+
+  group('validateNewPassword', () {
+    test('mengikuti aturan kata sandi biasa', () {
+      expect(validateNewPassword('', 'lama123'), 'Kata sandi tidak boleh kosong');
+      expect(validateNewPassword('12345', 'lama123'), 'Kata sandi minimal 6 karakter');
+    });
+    test('tidak boleh sama dengan kata sandi lama', () {
+      expect(
+        validateNewPassword('lama123', 'lama123'),
+        'Kata sandi baru harus berbeda dari kata sandi lama',
+      );
+    });
+    test('kata sandi baru yang berbeda diterima', () {
+      expect(validateNewPassword('baru456', 'lama123'), isNull);
+    });
+  });
+
+  group('defaultDisplayName', () {
+    test('memakai bagian email sebelum @', () {
+      expect(defaultDisplayName('akbar.motor@gmail.com'), 'akbar.motor');
+    });
+    test('email kosong memakai nama umum', () {
+      expect(defaultDisplayName(null), 'Pengguna MotoCare');
+      expect(defaultDisplayName(''), 'Pengguna MotoCare');
+    });
+  });
 }

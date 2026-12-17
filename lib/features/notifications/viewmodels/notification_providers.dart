@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/odometer_calculator.dart';
 import '../../../core/red_zone_calculator.dart';
 import '../../odometer/viewmodels/odometer_providers.dart';
+import '../../profile/viewmodels/profile_providers.dart';
 import '../../vehicles/models/vehicle_component_model.dart';
 import '../../vehicles/models/vehicle_model.dart';
 import '../../vehicles/viewmodels/vehicle_providers.dart';
@@ -124,8 +125,19 @@ class NotificationScheduler {
     if (vehicle != null) await refreshForVehicle(vehicle.id);
   }
 
-  Future<void> refreshForVehicle(String vehicleId) async {
+  /// [forceEnabled] dipakai saat pengguna baru saja menyalakan pengingat,
+  /// sebelum profil terbaru selesai dibaca.
+  Future<void> refreshForVehicle(
+    String vehicleId, {
+    bool forceEnabled = false,
+  }) async {
     try {
+      // Pengingat dimatikan di Profil & Pengaturan (F9): batalkan saja.
+      final profile = _ref.read(currentProfileProvider).asData?.value;
+      if (!forceEnabled && profile != null && !profile.notificationsEnabled) {
+        await cancelForVehicle(vehicleId);
+        return;
+      }
       final vehicles = _ref.read(vehicleRepositoryProvider);
       final odometers = _ref.read(odometerRepositoryProvider);
       final vehicle = await vehicles.getVehicle(vehicleId);
